@@ -3,4 +3,5 @@ node_modules/
 *.mp4
 .DS_Store
 plugin/scripts/.cache/
+plugin/scripts/fixtures/fonts/
 .claude/worktrees/
