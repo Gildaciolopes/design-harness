@@ -1,0 +1,12 @@
+{
+  "name": "atelie-scripts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Helper scripts for the atelie Claude Code design plugin",
+  "engines": { "node": ">=24" },
+  "dependencies": {
+    "culori": "4.0.2",
+    "opentype.js": "2.0.1"
+  }
+}
