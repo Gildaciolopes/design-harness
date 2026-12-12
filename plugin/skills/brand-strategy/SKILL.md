@@ -21,6 +21,10 @@ Read the project first (README, package.json, landing copy, existing assets). Th
 
 Fast track: if the user wants speed, state assumptions explicitly and continue.
 
+## 1b. Inventory of what already exists (before any pillar)
+
+List existing brand material (old/new landings, panel UI, logos, metaphors, colors, fonts) in a short table: item · where · what it says. Then ask in plain words which of them **stay** ("a ideia do painel de aeroporto da landing amarela: fica ou sai?"). Anything the user hasn't approved is evidence, never a pillar. If the user said they dislike a piece, its metaphors are out unless they bring them back.
+
 ## 2. Strategy (write it, don't show the work)
 
 - **Positioning**: for [audience], [brand] is the [frame] that [benefit] because [reason to believe].

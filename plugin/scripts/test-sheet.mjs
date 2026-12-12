@@ -57,13 +57,20 @@ cli(HELP, { strings: ['out', 'brand', 'dark'], defaults: { brand: '#2f6fed', dar
     return out;
   };
   // Mark (white mono) inside a filled circle of diameter d, bottom at baseY.
+  // Mark color follows the circle: dark mark on light circles (e.g. yellow), white mark on dark ones.
+  const lum = (hex) => {
+    const h = hex.replace('#', ''), f = h.length === 3 ? h.split('').map((c) => c + c).join('') : h.slice(0, 6);
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(f.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
   const avatars = (fill, startX, baseY) => {
     let x = startX, out = '';
+    const darkMark = lum(fill) > 0.4, markFill = darkMark ? flags.dark : '#fff';
     for (const d of AVATAR) {
       const m = d * 0.58, s = m / Math.max(vw, vh), w = vw * s, h = vh * s;
       const cx = x + d / 2, cy = baseY - d / 2;
       out += `<circle cx="${cx}" cy="${cy}" r="${d / 2}" fill="${fill}"/>` +
-        `<svg x="${cx - w / 2 - d * 0.03}" y="${cy - h / 2}" width="${w}" height="${h}" viewBox="${vx} ${vy} ${vw} ${vh}" overflow="hidden"><g fill="#fff">${prefixIds(variants.white, `c${copy++}-`)}</g></svg>` +
+        `<svg x="${cx - w / 2 - d * 0.03}" y="${cy - h / 2}" width="${w}" height="${h}" viewBox="${vx} ${vy} ${vw} ${vh}" overflow="hidden"><g fill="${markFill}">${prefixIds(mono(inner, markFill), `c${copy++}-`)}</g></svg>` +
         `<text x="${x}" y="${baseY + 18}" font-size="11" fill="${fg}" font-family="sans-serif">${d}px</text>`;
       x += d + 56;
     }

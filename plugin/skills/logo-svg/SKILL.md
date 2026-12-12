@@ -17,7 +17,8 @@ Write **8–12 one-sentence concepts**, each tagged with: route (ícone/índice/
 - At least 3 different sign types or techniques across the list.
 - Kill anything a competitor could also say; kill clip-art literalism (dente p/ dentista, hambúrguer p/ hamburgueria) unless the twist is the point.
 - Mark 3 as recommended (strongest and most different) with one honest risk each.
-**Checkpoint:** show the list, recommend 3, wait.
+- Kill any concept whose meaning needs more than one plain sentence, or that depends on a metaphor the user hasn't approved (see brand-strategy §1b).
+**Checkpoint:** keep the text list for yourself. Quickly build the 4–6 strongest as rough SVGs and show them with `present.mjs` (big, WhatsApp avatar, small sizes, header, dark, brand color). Recommend one, ask for a number, wait. Non-designers choose by seeing, not by reading.
 
 ## Stage 2 — Build (black on white first)
 For each chosen concept:
@@ -48,7 +49,11 @@ Show the 3 sheets (greyscale first — color triggers taste debates), one line i
 
 ## Stage 5 — System & kit (after approval)
 1. Final geometry, small-size cut (`*-small.svg` simplified for ≤ 32 px), reversed version.
-2. Lockups: horizontal, stacked, symbol, wordmark; spacing defined in units of a logo element (e.g. height of the "o").
+2. Lockups with `lockup.mjs` (layered paths, no booleans — booleans on font outlines create holes/streaks):
+   - `--mode side`: symbol beside the name (safe default).
+   - `--mode inline`: **symbol replaces the first letter** when the symbol is a letter (Bate Nota: the B symbol, 1.3× cap height, + "ate Nota"). Avoids repeating the letter; check height/weight match.
+   - `--mode stacked`: symbol above the name.
+   Spacing in units of a logo element (e.g. height of the "a"). Cuts/shifts through letters via `svg-bool.mjs cut` only if the user validated the idea.
 3. Color via `color-type` skill (logo uses ≤ 2 colors).
 4. `node <scripts>/kit-export.mjs brand/logo/final-symbol.svg --name <brand> --out brand/kit`
 5. Pattern derived from the symbol (repeat, crop, scale) and brandbook page (see `color-type` + `templates/`).
@@ -62,3 +67,4 @@ Show the 3 sheets (greyscale first — color triggers taste debates), one line i
 ## References
 - `references/construction.md` — SVG recipes and craft rules.
 - `references/lessons-from-reels.md` — Yoko Coffee process, Sarjoey redesign patterns, Duo identity deliverables, Kimura semiotics.
+- `../studio/references/case-bate-nota.md` — first real project: what worked, what cost rounds.

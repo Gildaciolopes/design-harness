@@ -19,6 +19,16 @@ Look in the project root:
 
 If `BRAND.md` is missing, nothing visual starts: run `brand-strategy` first. A logo without a brief is decoration.
 
+**Multi-brand repos** (rebrands, product families): look for `docs/brand/<brand>/BRAND.md` too. If more than one brand exists (e.g. old Fox + new Bate Nota), ask which one is being worked on and never overwrite the other brand's root `DESIGN.md`; the new brand's `DESIGN.md` lives in its own folder until the switch is decided.
+
+## How the user decides (lessons from real use)
+
+- **Show, don't list.** A non-designer decides much better by comparing 3–6 rendered options side by side *in context* (WhatsApp avatar, site header, dark, brand color) than by reading concept lists. Build the comparison page with `scripts/present.mjs` and `open` it on the user's machine. Ask for a number.
+- **Explain in plain words.** No jargon in questions ("imagotipo", "lockup"): say "o B ao lado do nome" / "o B no lugar da letra".
+- **Inventory before pillars.** Existing material (old landing, unapproved drafts) is evidence, not decision. Ask what stays before building on any of it — an unvalidated metaphor cost three rounds in the Bate Nota case (`references/case-bate-nota.md`).
+- **If an idea needs three sentences to justify, it fails.** Kill gimmicks the user doesn't read on their own (e.g. a cut through the name).
+- **The user's own ideas are often the answer** (symbol replacing the first letter came from the user). Build them properly and show them next to your recommendation.
+
 ## Routing
 
 | User wants | Skill |
@@ -55,6 +65,19 @@ Stop at each checkpoint (after brief, after concepts, after build) and let the u
 ## Scripts
 
 Located at `../../scripts/` relative to this skill's base directory (`${CLAUDE_PLUGIN_ROOT}/scripts/`). See its README. Run with `node <path>/<script>.mjs --help`.
+
+| Need | Script |
+|---|---|
+| render / audit / test sheet (incl. avatar circle row) | `svg-render`, `svg-audit`, `test-sheet` |
+| cut, unite, subtract shapes | `svg-bool` |
+| symbol + name (side, stacked, symbol as first letter) | `lockup` |
+| palette (`--scheme ink-accent` for ink + signal color brands) | `palette` |
+| real font → outlines | `font-fetch`, `text-outline` |
+| comparison page for the user to choose | `present` |
+| screenshot a site/landing (desktop + mobile, sliced) | `page-shot` |
+| favicons, PNGs, mono variants | `kit-export` |
+
+After installing or updating the plugin, **restart Claude Code**: skills and hooks only load in a new session.
 
 ## References
 

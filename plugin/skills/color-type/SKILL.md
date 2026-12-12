@@ -18,6 +18,8 @@ Read `BRAND.md` first (archetype, adjectives, "nunca é", where it lives). Scrip
 3. Generate: `node <scripts>/palette.mjs --base "#HEX" --mode golden|analogous|complementary|split|triad|tetrad|mono --name <brand> --out brand/color`
    Read the swatches PNG. Iterate base/mode until it feels like BRAND.md.
 4. **Allocate 60-30-10**: 60 fundo, 30 conteúdo/superfícies, 10 destaque (CTA, foco). One accent. If everything is loud, nothing is.
+   - Brand "ink + one signal color" (Bate Nota: ink #191A1C + yellow #FFC72C): `--scheme ink-accent --ink "#191A1C"` → 60 surface / 30 ink / 10 signal. Override anything with `--roles "60=surface,30=dark,10=primary"`.
+   - Brand color ≠ status color. "ok" = green, "attention/error" = clay/brick; the brand color never means success or failure.
 5. **Contrast**: body text ≥ 4.5:1, large text/UI ≥ 3:1. Fix by moving L in OKLCH, never by guessing.
 6. Logo uses ≤ 2 colors and must work in one.
 
@@ -33,7 +35,7 @@ Reference trios the user liked (from reels): `#5B08E8 #FDFEFF #FF167A` · `#F766
 
 ## Tokens → DESIGN.md
 
-Write `DESIGN.md` following the Google design.md spec (YAML front matter tokens + prose rationale). Get the spec text with `npx -y @google/design.md@latest spec` and validate with `npx -y @google/design.md@latest lint DESIGN.md` (contrast + references). Include: colors (roles, not just hues), typography (families, scale, weights), spacing (4/8 base), radius (one family: sharp / soft / round — tie to shape language of the logo), elevation, motion (durations 150–300 ms UI, easing; springs per `apple-design`), and the 60-30-10 statement.
+Write `DESIGN.md` following the Google design.md spec (YAML front matter tokens + prose rationale). Lint gotchas seen in practice: a color named `primary` is required; `fontSize` must be a plain dimension (no `clamp()`; put the mobile size in a comment/prose); component sub-tokens are only `backgroundColor, textColor, typography, rounded, padding, size, height, width` (borders, shadows, focus rings go in prose); no `elevation` refs from components; `transparent` backgrounds trigger a false contrast warning (use the canvas color). Get the spec text with `npx -y @google/design.md@latest spec` and validate with `npx -y @google/design.md@latest lint DESIGN.md` (contrast + references). Include: colors (roles, not just hues), typography (families, scale, weights), spacing (4/8 base), radius (one family: sharp / soft / round — tie to shape language of the logo), elevation, motion (durations 150–300 ms UI, easing; springs per `apple-design`), and the 60-30-10 statement.
 
 ## Brandbook page (after kit)
 
