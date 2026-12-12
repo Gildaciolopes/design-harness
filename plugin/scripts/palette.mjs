@@ -7,6 +7,7 @@ import { join } from 'node:path';
 
 const HELP = `
 palette.mjs --base #hex [--mode golden|analogous|complementary|split|triad|tetrad|mono] [--out dir] [--name brand]
+            [--scheme brand-led|ink-accent] [--roles "60=surface,30=dark,10=primary"] [--ink #hex]
 
 Builds roles (primary, accent, light, dark, neutral), 11-step OKLCH ramps
 (50,100..900,950) for primary and neutral, a 60-30-10 suggestion and a WCAG 2
@@ -14,6 +15,13 @@ contrast table. Writes <name>.palette.json, .tokens.css, .swatches.svg, .swatche
 into --out (default ./brand/). Default mode: golden.
   golden: accent = hue-137.5 (HSB brightness 95), light = sat*0.382 & brightness 81,
           dark = brightness*0.382 (HSV). Other modes rotate hue in OKLCH.
+  mono: accent = same hue, OKLCH lightness +-0.25 (toward the side with better contrast on surface).
+--scheme brand-led (default): 60 surface / 30 primary / 10 accent.
+--scheme ink-accent (brands that are mostly ink + one signal color): 60 surface / 30 dark / 10 primary.
+--roles overrides the allocation explicitly: share=role pairs summing to 100; roles are
+  surface, primary, accent, light, dark, neutral.
+--ink #hex sets the dark role explicitly instead of deriving it.
+Contrast table also lists roles with < 3:1 on surface as "never use as text on light".
 Exit: 0 ok, 1 usage error, 2 crash.
 `;
 
@@ -51,7 +59,11 @@ function buildRoles(base, mode) {
     const rot = MODES[mode];
     const mk = (d) => oklch(lch.l, c, wrap(h + d));
     const hues = rot.map(mk);
-    accent = mode === 'mono' ? oklch(Math.min(0.85, lch.l + 0.2), c * 1.1, h) : hues[0];
+    if (mode === 'mono') {
+      const surf = ramp(toOklch(oklch(0.55, 0.012, h)))[50];
+      const up = oklch(Math.min(0.97, lch.l + 0.25), c, h), down = oklch(Math.max(0.1, lch.l - 0.25), c, h);
+      accent = wcagContrast(hex(up), surf) > wcagContrast(hex(down), surf) ? up : down;
+    } else accent = hues[0];
     extras = hues.slice(1);
     light = oklch(0.95, c * 0.25, h);
     dark = oklch(0.24, c * 0.5, h);
@@ -62,14 +74,18 @@ function buildRoles(base, mode) {
 
 const contrastLabel = (r) => (r >= 4.5 ? 'AA' : r >= 3 ? 'AA-large' : 'FAIL');
 
-cli(HELP, { strings: ['base', 'mode', 'out', 'name'], defaults: { mode: 'golden', out: 'brand', name: 'brand' } }, ({ flags }) => {
+cli(HELP, { strings: ['base', 'mode', 'out', 'name', 'scheme', 'roles', 'ink'], defaults: { mode: 'golden', out: 'brand', name: 'brand', scheme: 'brand-led' } }, ({ flags }) => {
   if (!flags.base) throw new UsageError('--base is required');
   const base = parse(flags.base);
   if (!base) throw new UsageError(`cannot parse color: ${flags.base}`);
   if (flags.mode !== 'golden' && !(flags.mode in MODES)) throw new UsageError(`unknown mode: ${flags.mode}`);
+  if (!['brand-led', 'ink-accent'].includes(flags.scheme)) throw new UsageError(`unknown scheme: ${flags.scheme}`);
+  const ink = flags.ink ? parse(flags.ink) : null;
+  if (flags.ink && !ink) throw new UsageError(`cannot parse --ink: ${flags.ink}`);
   if (!/^[\w.-]+$/.test(flags.name)) throw new UsageError('--name must be a simple file-safe word');
 
   const r = buildRoles(base, flags.mode);
+  if (ink) r.dark = ink;
   const roles = { primary: hex(r.primary), accent: hex(r.accent), light: hex(r.light), dark: hex(r.dark), neutral: hex(r.neutral) };
   const ramps = { primary: ramp(toOklch(r.primary)), neutral: ramp(toOklch(r.neutral)) };
   const extras = r.extras.map(hex);
@@ -77,11 +93,27 @@ cli(HELP, { strings: ['base', 'mode', 'out', 'name'], defaults: { mode: 'golden'
   // use the base-tinted neutral 50 as background; "light" stays a supporting tint.
   roles.surface = ramps.neutral[50];
 
-  const allocation = [
-    { share: 60, role: 'surface', use: 'background (neutral 50, tinted toward base hue)', hex: roles.surface },
-    { share: 30, role: 'primary', use: 'content blocks, brand areas, headings', hex: roles.primary },
-    { share: 10, role: 'accent', use: 'CTAs, highlights', hex: roles.accent },
-  ];
+  const ROLE_NAMES = Object.keys(roles);
+  const USES = {
+    surface: 'background (neutral 50, tinted toward base hue)', primary: 'brand areas, headings, key blocks',
+    accent: 'CTAs, highlights', dark: 'ink: text, dark sections', light: 'supporting tint', neutral: 'secondary text, borders',
+  };
+  let shares = flags.scheme === 'ink-accent'
+    ? [[60, 'surface'], [30, 'dark'], [10, 'primary']]
+    : [[60, 'surface'], [30, 'primary'], [10, 'accent']];
+  if (flags.roles) {
+    shares = flags.roles.split(',').map((t) => {
+      const [n, role] = t.split('=').map((x) => x.trim());
+      if (!/^\d+(\.\d+)?$/.test(n ?? '') || !role) throw new UsageError(`bad --roles entry "${t}" (want share=role)`);
+      if (!ROLE_NAMES.includes(role)) throw new UsageError(`unknown role "${role}" in --roles (valid: ${ROLE_NAMES.join(', ')})`);
+      return [+n, role];
+    });
+    if (Math.abs(shares.reduce((a, [n]) => a + n, 0) - 100) > 0.01) throw new UsageError('--roles shares must sum to 100');
+  }
+  const allocation = shares.map(([share, role]) => ({
+    share, role, hex: roles[role],
+    use: role === 'primary' && share <= 10 ? 'signal color: CTAs, highlights' : USES[role],
+  }));
 
   const pairs = [
     ['dark', 'surface'], ['primary', 'surface'], ['accent', 'surface'], ['neutral', 'surface'],
@@ -93,9 +125,14 @@ cli(HELP, { strings: ['base', 'mode', 'out', 'name'], defaults: { mode: 'golden'
     return { fg, bg, ratio: +ratio.toFixed(2), rating: contrastLabel(ratio) };
   });
 
+  const warnings = ROLE_NAMES.filter((k) => k !== 'surface')
+    .map((k) => ({ role: k, ratio: +wcagContrast(roles[k], roles.surface).toFixed(2) }))
+    .filter((w) => w.ratio < 3)
+    .map((w) => `never use ${w.role} ${roles[w.role]} as text on light (${w.ratio}:1 on surface, needs >= 3)`);
+
   ensureDir(flags.out);
   const p = (ext) => join(flags.out, `${flags.name}.${ext}`);
-  writeFileSync(p('palette.json'), JSON.stringify({ base: hex(base), mode: flags.mode, roles, extras, ramps, allocation, contrast }, null, 2) + '\n');
+  writeFileSync(p('palette.json'), JSON.stringify({ base: hex(base), mode: flags.mode, scheme: flags.scheme, roles, extras, ramps, allocation, contrast, warnings }, null, 2) + '\n');
 
   const v = (k, val) => `  --${flags.name}-${k}: ${val};`;
   const css = [`:root {`, ...Object.entries(roles).map(([k, x]) => v(k, x)),
@@ -107,13 +144,14 @@ cli(HELP, { strings: ['base', 'mode', 'out', 'name'], defaults: { mode: 'golden'
   writeFileSync(p('swatches.svg'), swatchSvg(roles, ramps, allocation, flags.name, flags.mode));
   renderPng(p('swatches.svg'), p('swatches.png'), 1200);
 
-  console.log(`mode: ${flags.mode}   base: ${hex(base)}`);
+  console.log(`mode: ${flags.mode}   scheme: ${flags.scheme}   base: ${hex(base)}`);
   console.log('roles:  ' + Object.entries(roles).map(([k, x]) => `${k} ${x}`).join('  '));
   if (extras.length) console.log(`extras: ${extras.join(' ')}`);
   console.log('\n60-30-10:');
   for (const a of allocation) console.log(`  ${a.share}%  ${a.role.padEnd(8)} ${a.hex}  ${a.use}`);
   console.log('\nWCAG 2 contrast (text on background):');
   for (const c of contrast) console.log(`  ${c.fg.padEnd(8)} on ${c.bg.padEnd(8)} ${String(c.ratio).padStart(6)}  ${c.rating}`);
+  for (const w of warnings) console.log(`  WARN ${w}`);
   console.log(`\nwrote ${['palette.json', 'tokens.css', 'swatches.svg', 'swatches.png'].map(p).join('\n      ')}`);
 });
 

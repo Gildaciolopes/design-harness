@@ -9,13 +9,20 @@ test-sheet.mjs <in.svg> [--out sheet.png] [--brand #hex] [--dark #111]
 
 Builds ONE test-sheet SVG (1600px wide) and renders it to PNG; the sheet .svg is
 saved next to the PNG. Rows: original / mono black / mono white on dark /
-original + mono white on brand tile / on gray and on a busy checker.
+original + mono white on brand tile / on gray and on a busy checker /
+(f) avatar: mark in a --brand circle and in a --dark circle at 96, 40, 24 px
+(mark 58% of the diameter, nudged 3% left).
+Wide marks (viewBox aspect > 1.6) switch to "wordmark mode": sizes are HEIGHTS
+(12, 16, 24, 32, 48, 64 px) instead of NxN boxes, and the avatar row is skipped.
 Default --out: <svg dir>/_render/<base>.sheet.png
 Exit: 0 ok, 1 usage error, 2 crash.
 `;
 
 const SIZES = [16, 24, 32, 48, 64, 128, 256];
 const BIG = [32, 64, 128, 256];
+const SIZES_W = [12, 16, 24, 32, 48, 64];
+const BIG_W = [24, 32, 48, 64];
+const AVATAR = [96, 40, 24];
 const W = 1600, ROW = 330;
 const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
@@ -29,18 +36,37 @@ cli(HELP, { strings: ['out', 'brand', 'dark'], defaults: { brand: '#2f6fed', dar
   const variants = { orig: inner, black: mono(inner, '#000000'), white: mono(inner, '#ffffff') };
   const [vx, vy, vw, vh] = vb;
   let copy = 0, fg = '#888';
+  const wordmark = vw / vh > 1.6;
+  const sizes = wordmark ? SIZES_W : SIZES, big = wordmark ? BIG_W : BIG;
 
-  // One logo copy at a given size, bottom-aligned on the row baseline.
+  // One logo copy: size = box edge (symbol) or height (wordmark mode); bottom-aligned on the row baseline.
   const cell = (variant, size, x, baseY) => {
-    const s = size / Math.max(vw, vh), w = vw * s, h = vh * s;
+    const s = wordmark ? size / vh : size / Math.max(vw, vh), w = vw * s, h = vh * s;
     const body = prefixIds(variants[variant], `c${copy++}-`);
     const wrap = variant === 'orig' ? body : `<g fill="${variant === 'black' ? '#000' : '#fff'}">${body}</g>`;
-    return `<svg x="${x}" y="${baseY - size + (size - h)}" width="${w}" height="${h}" viewBox="${vx} ${vy} ${vw} ${vh}" overflow="hidden">${wrap}</svg>` +
-      `<text x="${x}" y="${baseY + 18}" font-size="11" fill="${fg}" font-family="sans-serif">${size}px</text>`;
+    return { w, svg: `<svg x="${x}" y="${baseY - h}" width="${w}" height="${h}" viewBox="${vx} ${vy} ${vw} ${vh}" overflow="hidden">${wrap}</svg>` +
+      `<text x="${x}" y="${baseY + 18}" font-size="11" fill="${fg}" font-family="sans-serif">${size}px</text>` };
   };
-  const rowCells = (items, startX, baseY, gap = 56) => {
+  const rowCells = (items, startX, baseY, gap = 56, limit = W - 24) => {
     let x = startX, out = '';
-    for (const [variant, size] of items) { out += cell(variant, size, x, baseY); x += size + gap; }
+    for (const [variant, size] of items) {
+      const c = cell(variant, size, x, baseY);
+      if (x + c.w > limit) break; // very wide marks: drop the sizes that do not fit
+      out += c.svg; x += c.w + gap;
+    }
+    return out;
+  };
+  // Mark (white mono) inside a filled circle of diameter d, bottom at baseY.
+  const avatars = (fill, startX, baseY) => {
+    let x = startX, out = '';
+    for (const d of AVATAR) {
+      const m = d * 0.58, s = m / Math.max(vw, vh), w = vw * s, h = vh * s;
+      const cx = x + d / 2, cy = baseY - d / 2;
+      out += `<circle cx="${cx}" cy="${cy}" r="${d / 2}" fill="${fill}"/>` +
+        `<svg x="${cx - w / 2 - d * 0.03}" y="${cy - h / 2}" width="${w}" height="${h}" viewBox="${vx} ${vy} ${vw} ${vh}" overflow="hidden"><g fill="#fff">${prefixIds(variants.white, `c${copy++}-`)}</g></svg>` +
+        `<text x="${x}" y="${baseY + 18}" font-size="11" fill="${fg}" font-family="sans-serif">${d}px</text>`;
+      x += d + 56;
+    }
     return out;
   };
 
@@ -51,18 +77,20 @@ cli(HELP, { strings: ['out', 'brand', 'dark'], defaults: { brand: '#2f6fed', dar
     rows.push(`<rect x="${x}" y="${y}" width="${w}" height="${ROW}" fill="${bgFill}"/>` +
       `<text x="${x + 24}" y="${y + 28}" font-size="14" font-family="sans-serif" fill="${ink}">${esc(label)}</text>` + content(y + 40 + 256));
   };
-  row(0, '(a) original on white', '#ffffff', (b) => rowCells(SIZES.map((s) => ['orig', s]), 40, b));
-  row(1, '(b) mono black on white', '#ffffff', (b) => rowCells(SIZES.map((s) => ['black', s]), 40, b));
-  row(2, '(c) mono white on dark', flags.dark, (b) => rowCells(SIZES.map((s) => ['white', s]), 40, b), 0, W, '#bbb');
+  row(0, '(a) original on white', '#ffffff', (b) => rowCells(sizes.map((s) => ['orig', s]), 40, b));
+  row(1, '(b) mono black on white', '#ffffff', (b) => rowCells(sizes.map((s) => ['black', s]), 40, b));
+  row(2, '(c) mono white on dark', flags.dark, (b) => rowCells(sizes.map((s) => ['white', s]), 40, b), 0, W, '#bbb');
   row(3, `(d) original + mono white on brand ${flags.brand}`, flags.brand, (b) =>
-    rowCells(BIG.map((s) => ['orig', s]), 40, b) + rowCells(BIG.map((s) => ['white', s]), 820, b), 0, W, '#fff');
-  row(4, '(e) original on mid-gray', '#808080', (b) => rowCells(BIG.map((s) => ['orig', s]), 40, b), 0, W / 2, '#fff');
+    rowCells(big.map((s) => ['orig', s]), 40, b, 56, W / 2 - 24) + rowCells(big.map((s) => ['white', s]), 820, b), 0, W, '#fff');
+  row(4, '(e) original on mid-gray', '#808080', (b) => rowCells(big.map((s) => ['orig', s]), 40, b, 56, W / 2 - 24), 0, W / 2, '#fff');
   fg = '#fff';
   rows.push(`<rect x="${W / 2}" y="${60 + 4 * ROW}" width="${W / 2}" height="${ROW}" fill="url(#sheet-checker)"/>` +
     `<text x="${W / 2 + 24}" y="${60 + 4 * ROW + 28}" font-size="14" font-family="sans-serif" fill="#fff" stroke="#000" stroke-width="0.5">(e) original on busy checker</text>` +
-    rowCells(BIG.map((s) => ['orig', s]), W / 2 + 40, 60 + 4 * ROW + 40 + 256));
+    rowCells(big.map((s) => ['orig', s]), W / 2 + 40, 60 + 4 * ROW + 40 + 256));
+  if (!wordmark) row(5, `(f) avatar: mark in brand ${flags.brand} circle (left) and dark ${flags.dark} circle (right)`, '#ffffff', (b) =>
+    avatars(flags.brand, 40, b) + avatars(flags.dark, 820, b));
 
-  const H = 60 + 5 * ROW;
+  const H = 60 + (wordmark ? 5 : 6) * ROW;
   const sheet = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <defs><pattern id="sheet-checker" width="24" height="24" patternUnits="userSpaceOnUse">
 <rect width="24" height="24" fill="#e9c46a"/><rect width="12" height="12" fill="#264653"/><rect x="12" y="12" width="12" height="12" fill="#e76f51"/><rect x="12" width="12" height="12" fill="#2a9d8f"/></pattern></defs>

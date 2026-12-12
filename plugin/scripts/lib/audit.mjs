@@ -1,5 +1,5 @@
 // Static logo SVG audit. Returns { info, checks:[{level,id,msg}] }.
-import { parseViewBox, rootTag, innerMarkup, estimateBBox } from './svg.mjs';
+import { parseViewBox, rootTag, innerMarkup, estimateBBox, parseAttrs } from './svg.mjs';
 
 const COLOR_PROPS = 'fill|stroke|stop-color|flood-color|lighting-color';
 
@@ -17,7 +17,30 @@ const normColor = (v) => {
   return /^#[0-9a-f]{3}$/.test(v) ? '#' + [...v.slice(1)].map((c) => c + c).join('') : v;
 };
 
+// Container = avatar/icon tile: filename hint, or first painted element is a full-bleed circle/rect.
+export function detectContainer(svg, fileName = '') {
+  if (/-(avatar|icon|app-icon)\b/i.test(fileName)) return { container: true, reason: `filename "${fileName}"` };
+  const vb = parseViewBox(svg);
+  if (!vb) return { container: false };
+  const [x, y, w, h] = vb;
+  const body = innerMarkup(svg).replace(/<(defs|clipPath|mask|symbol|pattern|marker|style|metadata)\b[\s\S]*?<\/\1>/gi, '');
+  const m = body.match(/<(circle|rect|ellipse)\b([^>]*)>/i);
+  if (!m) return { container: false };
+  const first = body.match(/<(path|rect|circle|ellipse|polygon|polyline|line)\b/i);
+  if (!first || first.index !== m.index) return { container: false };
+  const a = parseAttrs(m[2]), g = (k, d = 0) => parseFloat(a[k] ?? d) || d;
+  if (/^none$/i.test(a.fill ?? '')) return { container: false };
+  const t = m[1].toLowerCase();
+  let bw, bh;
+  if (t === 'circle') { bw = bh = 2 * g('r'); }
+  else if (t === 'ellipse') { bw = 2 * g('rx'); bh = 2 * g('ry'); }
+  else { bw = g('width'); bh = g('height'); }
+  const hit = bw >= 0.95 * w && bh >= 0.95 * h;
+  return hit ? { container: true, reason: `first element is a full-bleed <${t}> (${Math.round((Math.min(bw / w, bh / h)) * 100)}% of viewBox)` } : { container: false };
+}
+
 export function auditSvg(svg, fileName = '') {
+  const cont = detectContainer(svg, fileName);
   const checks = [];
   const add = (level, id, msg) => checks.push({ level, id, msg });
   const root = rootTag(svg)?.attrs ?? {};
@@ -48,7 +71,7 @@ export function auditSvg(svg, fileName = '') {
   const colors = [...new Set(colorVals.map((c) => normColor(c.v)).filter((v) => !/^(none|transparent|currentcolor|inherit|url\(.*)$/.test(v)))];
   colors.length > 6 ? add('WARN', 'colors', `${colors.length} distinct colors (>6): ${colors.join(', ')}`) : add('PASS', 'colors', `${colors.length} distinct color(s)`);
   // White/near-white fills on top of other colors = painted "fake" negative space: it vanishes in mono/reversed.
-  const whiteish = colors.filter((v) => /^#(fff|ffffff|fefefe|fdfdfd|fafafa)$/.test(v) || v === 'white');
+  const whiteish = cont.container ? [] : colors.filter((v) => /^#(fff|ffffff|fefefe|fdfdfd|fafafa)$/.test(v) || v === 'white');
   whiteish.length && colors.length > whiteish.length
     ? add('WARN', 'knockout', `white fill(s) ${whiteish.join(', ')} used over other colors: real negative space should be holes (fill-rule="evenodd"), or it disappears in mono/reversed versions`)
     : add('PASS', 'knockout', 'no painted white knockouts');
@@ -61,13 +84,14 @@ export function auditSvg(svg, fileName = '') {
   cmds > 200 ? add('WARN', 'complexity', `${cmds} path commands (>200)`) : add('PASS', 'complexity', `${cmds} path commands`);
   const longDec = dAttrs.some((d) => /\.\d{3,}/.test(d)) || /\b(?:x|y|cx|cy|r|width|height|points|viewBox)\s*=\s*["'][^"']*\.\d{3,}/.test(svg);
   longDec ? add('WARN', 'precision', 'numbers with >2 decimal places (run svgo / reduce precision)') : add('PASS', 'precision', 'precision <= 2 decimals');
-  const nTr = (svg.match(/\stransform\s*=/g) ?? []).length;
-  nTr ? add('WARN', 'transform', `${nTr} transform attribute(s): flatten into path data (bbox check ignores them)`) : add('PASS', 'transform', 'no transforms');
+  const nTr = (svg.match(/\stransform\s*=/g) ?? []).length - (cont.container ? 1 : 0);
+  nTr > 0 ? add('WARN', 'transform', `${nTr} transform attribute(s): flatten into path data (bbox check ignores them)`) : add('PASS', 'transform', 'no transforms');
 
   // ---- bbox / margins
   const bbox = estimateBBox(svg);
   let margins = null;
-  if (vb && bbox) {
+  if (cont.container) add('PASS', 'margin', 'container file: margin check skipped');
+  else if (vb && bbox) {
     const [x, y, w, h] = vb;
     margins = { left: (bbox.minX - x) / w, right: (x + w - bbox.maxX) / w, top: (bbox.minY - y) / h, bottom: (y + h - bbox.maxY) / h };
     const worst = Math.min(...Object.values(margins));
@@ -77,6 +101,7 @@ export function auditSvg(svg, fileName = '') {
       : add('PASS', 'margin', `margins >= ${pct(worst)}`);
   } else add('PASS', 'margin', 'bbox not computable (skipped)');
 
-  const info = { viewBox: vb, colors, elements: tags, bbox, margins, pathCommands: cmds };
+  add('PASS', 'container', cont.container ? `container: yes (${cont.reason}); margin + knockout checks skipped for the tile` : 'container: no');
+  const info = { container: cont.container, viewBox: vb, colors, elements: tags, bbox, margins, pathCommands: cmds };
   return { info, checks, fails: checks.filter((c) => c.level === 'FAIL').length, warns: checks.filter((c) => c.level === 'WARN').length };
 }

@@ -25,6 +25,7 @@ try {
       const findings = a.checks.filter((c) => c.level !== 'PASS').map((c) => `${c.level} ${c.id}: ${c.msg}`);
       const msg = [
         `SVG audit for ${file}: ${a.fails} FAIL, ${a.warns} WARN.`,
+        ...(a.info.container ? ['container: yes (avatar/icon tile: margin + knockout checks skipped, one group transform allowed)'] : []),
         ...findings,
         pngs.length ? `Rendered: ${pngs.join(', ')}. Read the PNG(s) to visually check the result (512px for detail, 32px for small-size legibility).` : `No render available${renderNote}.`,
       ].join('\n');

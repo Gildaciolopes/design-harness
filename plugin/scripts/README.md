@@ -11,14 +11,17 @@ Example: `node svg-render.mjs logo.svg --sizes 512,32 --bg '#ffffff'` -> `_rende
 ## svg-audit.mjs
 `node svg-audit.mjs <in.svg> [--json]`
 Example: `node svg-audit.mjs logo.svg` (exit 1 if any FAIL; WARNs do not fail)
+Container files (filename contains `-avatar`, `-icon` or `-app-icon`, or the first painted element is a full-bleed circle/rect >= 95% of the viewBox) print `container: yes`; margin and white-knockout checks are skipped and one group transform is allowed. `detectContainer()` is exported from `lib/audit.mjs`.
 
 ## test-sheet.mjs
 `node test-sheet.mjs <in.svg> [--out sheet.png] [--brand #hex] [--dark #111]`
 Example: `node test-sheet.mjs logo.svg --brand '#d6336c'` -> `_render/logo.sheet.png` + `.sheet.svg` (needs a viewBox)
+Row (f) avatar: mark (white mono, 58% of the diameter, nudged 3% left) in a `--brand` circle and a `--dark` circle at 96/40/24 px. Wide marks (viewBox aspect > 1.6) switch to wordmark mode: rows sized by height (12, 16, 24, 32, 48, 64 px), no avatar row.
 
 ## palette.mjs
-`node palette.mjs --base #hex [--mode golden|analogous|complementary|split|triad|tetrad|mono] [--out dir] [--name brand]`
+`node palette.mjs --base #hex [--mode golden|analogous|complementary|split|triad|tetrad|mono] [--out dir] [--name brand] [--scheme brand-led|ink-accent] [--roles "60=surface,30=dark,10=primary"] [--ink #hex]`
 Example: `node palette.mjs --base '#2f6fed' --mode triad --name acme --out brand` -> `acme.palette.json`, `.tokens.css`, `.swatches.svg/.png`
+`--scheme ink-accent` = 60 surface / 30 dark / 10 primary (ink + one signal color); default `brand-led` = 60 surface / 30 primary / 10 accent. `--roles` overrides the allocation (shares sum to 100; roles: surface, primary, accent, light, dark, neutral). `--ink` sets the dark role. `--mode mono` accent is the same hue at OKLCH L +-0.25 (side with better contrast on surface). Roles under 3:1 on surface get a `WARN never use ... as text on light` line (also `warnings` in the JSON).
 
 ## text-outline.mjs
 `node text-outline.mjs --font <file.ttf|otf|woff> --text "yoko" [--size 200] [--tracking 0] [--out out.svg]`
@@ -31,12 +34,12 @@ Example: `node font-fetch.mjs "Space Grotesk" --weight 700` -> `brand/fonts/spac
 
 ## kit-export.mjs
 `node kit-export.mjs <logo.svg> [--out brand/kit] [--name brand]`
-Example: `node kit-export.mjs logo.svg --name acme` -> min/mono SVGs, `png/` (512, 1024), `favicon/` (ico, apple-touch, icon-192/512)
+Example: `node kit-export.mjs logo.svg --name acme` -> min/mono SVGs, `png/` (512, 1024), `favicon-acme/` (ico, apple-touch, icon-192/512 only; intermediates removed, so several `--name` runs share one `--out`). Container files (see svg-audit) skip the mono-black/white variants.
 
 ## hooks/svg-postwrite.mjs
-PostToolUse hook (stdin = hook JSON). Audits + renders (512, 32) any written `.svg` into `_render/` and returns `additionalContext`. Never fails the tool.
+PostToolUse hook (stdin = hook JSON). Audits + renders (512, 32) any written `.svg` into `_render/` and returns `additionalContext` (container files get a note instead of margin WARNs). Never fails the tool.
 Example: `echo '{"tool_input":{"file_path":"/abs/logo.svg"}}' | node hooks/svg-postwrite.mjs`
 
 ## fixtures/
-`symbol-clean.svg` (gradient, clean), `wordmark-text.svg` (live text + raster + external href: FAIL), `icon-stroke.svg` (strokes, transform, precision).
+`symbol-clean.svg` (gradient, clean), `wordmark-text.svg` (live text + raster + external href: FAIL), `icon-stroke.svg` (strokes, transform, precision), `avatar-circle.svg` (full-bleed disc + symbol group with transform: container), `wordmark-wide.svg` (400x80 outlined paths: wordmark mode).
 Shared code: `lib/cli.mjs`, `lib/svg.mjs` (mono, id prefixing, bbox, resvg), `lib/audit.mjs`.

@@ -21,6 +21,7 @@ cli(HELP, { bools: ['json'], positionals: 1 }, ({ flags, pos }) => {
     for (const c of r.checks) console.log(`${c.level.padEnd(4)} ${c.id}: ${c.msg}`);
     const i = r.info, f = (n) => +n.toFixed(2);
     console.log('');
+    console.log(`container: ${i.container ? 'yes' : 'no'}`);
     console.log(`viewBox:  ${i.viewBox?.join(' ') ?? '(none)'}`);
     console.log(`colors:   ${i.colors.join(', ') || '(none)'}`);
     console.log(`elements: ${Object.entries(i.elements).map(([k, v]) => `${k}=${v}`).join(' ')}`);
