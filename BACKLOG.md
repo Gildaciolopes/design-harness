@@ -1,5 +1,7 @@
 # Backlog do atelie
 
+Status v0.2.0 (2026-12-12): itens 1–16 resolvidos (scripts svg-bool, lockup, present, page-shot; palette schemes; test-sheet wordmark/avatar; audit/kit container; skills com lições). Abertos abaixo em "Próximos".
+
 ## Achados do 1º teste real (Bate Nota, sushifan-platform, 2026-12-12)
 
 1. **Plugin instalado no meio da sessão não carrega** skills/hook até a próxima sessão. Documentar no README: "reinicie o Claude Code após instalar/atualizar".
@@ -18,3 +20,9 @@
 14. **Usuário não-designer decide melhor por comparação visual em contexto** (6 opções lado a lado no cabeçalho/escuro/amarelo) do que por lista de conceitos em texto. Pular o checkpoint em texto; mostrar 4-6 renders.
 15. **Bug de lockup**: unir glifos de fonte (contornos sobrepostos) com evenodd cria buracos/riscos; `reorient` do paper quebra letras. Solução: lockup em camadas (símbolo evenodd + nome nonzero), sem booleana. Levar ao `lockup.mjs`.
 16. **kit-export**: rodar 2x no mesmo --out sobrescreve favicon/; mono de arquivo com container (avatar) gera disco liso — pular mono quando houver <circle>/<rect> de fundo.
+
+## Próximos
+- Fase 2: brandbook gerado por script (hoje à mão em python) e pattern derivado do símbolo.
+- Fase 3: skill web-landing (sobre impeccable) — primeiro uso: landing do Bate Nota.
+- Fase 4: motion (logo reveal com Remotion).
+- detectContainer só olha o 1º elemento pintado (avatar desenhado com <path> só é detectado pelo nome).

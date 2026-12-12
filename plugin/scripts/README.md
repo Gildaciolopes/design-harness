@@ -43,3 +43,24 @@ Example: `echo '{"tool_input":{"file_path":"/abs/logo.svg"}}' | node hooks/svg-p
 ## fixtures/
 `symbol-clean.svg` (gradient, clean), `wordmark-text.svg` (live text + raster + external href: FAIL), `icon-stroke.svg` (strokes, transform, precision), `avatar-circle.svg` (full-bleed disc + symbol group with transform: container), `wordmark-wide.svg` (400x80 outlined paths: wordmark mode).
 Shared code: `lib/cli.mjs`, `lib/svg.mjs` (mono, id prefixing, bbox, resvg), `lib/audit.mjs`.
+
+## svg-bool.mjs
+`node svg-bool.mjs <unite|subtract|intersect|cut> a.svg [b.svg] [--gap N --at Y --axis h|v --shift X] [--tight] --out out.svg`
+Boolean ops with paper.js. Font outlines are loaded with the nonzero rule (overlapping contours), symbols keep their `fill-rule`. Example — split-flap cut through a wordmark:
+`node svg-bool.mjs cut word.svg --gap 12 --at -70 --axis h --shift 3 --out word-cut.svg`
+
+## lockup.mjs
+`node lockup.mjs --symbol s.svg --word w.svg --mode side|stacked --out lockup.svg [--ratio 1.25] [--gap 0.38] [--align center|baseline|line:<ySym>:<yWord>]`
+`node lockup.mjs --symbol s.svg --mode inline --rest rest.svg --lsb 14 --rsb 10 --cap 140 --ratio 1.3 --out logo.svg`
+Layered output (symbol `evenodd` + word `nonzero`), no booleans. `inline` = the symbol replaces the first letter (`rest.svg` = the word without that letter from `text-outline.mjs`; lsb/rsb/cap from the letter's outline). Reproduces the Bate Nota logo.
+
+## present.mjs
+`node present.mjs config.json --out choose.html`
+Comparison page for the user to choose by number. Config: `{title, lead, ask, brandColor, ink, canvas, options:[{id,name,desc,symbol,lockup,recommended}], contexts:["big","whatsapp","sizes","header","dark","brand"]}`. Open it with `open choose.html`.
+
+## page-shot.mjs
+`node page-shot.mjs <url|file.html> [--out dir] [--name base] [--mobile] [--slice 2200] [--scale 0.5] [--browser chrome|chromium]`
+Full-page screenshots (desktop 1440, mobile 390) sliced into readable parts. Uses installed Google Chrome by default (no browser download).
+
+## Note: text-outline.mjs
+Lays out glyphs itself (charToGlyph + kerning + tracking): opentype.js 2.0.1 crashes on some GSUB tables, so ligatures/contextual alternates are not applied. Fine for logos.
