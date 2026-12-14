@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 import { cli, UsageError } from './lib/cli.mjs';
-import { existsSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, rmSync, readFileSync } from 'node:fs';
 import { resolve, basename, extname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ensureDir, run } from './lib/svg.mjs';
 
 const HELP = `
 page-shot.mjs <url|file.html> [--out dir] [--name base] [--mobile] [--slice 2200] [--scale 0.5] [--browser chrome|chromium]
+  [--lighthouse] [--lh-only] [--lh-min n]
 
 Full-page screenshots via Playwright (chromium), cut into readable parts with magick.
   desktop 1440x900 always; --mobile also 390x844. Waits 2500 ms before each shot.
@@ -14,10 +15,15 @@ Full-page screenshots via Playwright (chromium), cut into readable parts with ma
 Local files are converted to file:// URLs. Output dir default: ./_shots
 Files: <name>-desktop.png, <name>-desktop-part01.png ..., <name>-mobile-partNN.png
 Needs: npx playwright + Google Chrome (default when installed) or its chromium (npx playwright install chromium), magick.
+--lighthouse   also runs Lighthouse (pinned 12.8.2 via npx) on http(s) URLs, mobile + desktop preset; prints a compact summary
+               (scores, FCP/LCP/TBT/CLS/SI, LCP element + phases, up to 6 failing audits). Raw JSON: <name>-lh-<mobile|desktop>.json
+               Local files get a WARN and are skipped.
+--lh-only      implies --lighthouse and skips the screenshots.
+--lh-min n     exit 1 if the mobile performance score (x100) is below n (otherwise Lighthouse never changes the exit code).
 Exit: 0 ok, 1 usage error, 2 crash.
 `;
 
-cli(HELP, { strings: ['out', 'name', 'slice', 'scale', 'browser'], bools: ['mobile'], defaults: { out: '_shots', slice: '2200', scale: '0.5' }, positionals: 1 }, ({ flags, pos }) => {
+cli(HELP, { strings: ['out', 'name', 'slice', 'scale', 'browser', 'lh-min'], bools: ['mobile', 'lighthouse', 'lh-only'], defaults: { out: '_shots', slice: '2200', scale: '0.5' }, positionals: 1 }, ({ flags, pos }) => {
   const target = pos[0];
   const slice = Math.round(Number(flags.slice)), scale = Number(flags.scale);
   if (!(slice >= 100) || !(scale > 0 && scale <= 4)) throw new UsageError('--slice must be >= 100 and --scale in (0, 4]');
@@ -32,6 +38,14 @@ cli(HELP, { strings: ['out', 'name', 'slice', 'scale', 'browser'], bools: ['mobi
   base = flags.name ?? base;
   const out = flags.out;
   ensureDir(out);
+  const lhOnly = !!flags['lh-only'];
+  const doLh = !!flags.lighthouse || lhOnly || flags['lh-min'] != null;
+  const lhMin = flags['lh-min'] != null ? Number(flags['lh-min']) : null;
+  if (lhMin != null && !(lhMin >= 0 && lhMin <= 100)) throw new UsageError('--lh-min must be 0..100');
+
+  let code = 0;
+  if (doLh) code = lighthouse(url, out, base, lhMin);
+  if (lhOnly) return code;
 
   // Prefer the installed Google Chrome (no browser download); fall back to playwright's chromium.
   const browser = flags.browser ?? (existsSync('/Applications/Google Chrome.app') ? 'chrome' : 'chromium');
@@ -55,4 +69,42 @@ cli(HELP, { strings: ['out', 'name', 'slice', 'scale', 'browser'], bools: ['mobi
   }
   console.log(`parts (${parts.length}):`);
   for (const p of parts) console.log(p);
+  return code;
 });
+
+function lighthouse(url, out, base, lhMin) {
+  if (!/^https?:\/\//i.test(url)) { console.log('WARN --lighthouse needs an http(s) URL; skipping for local file'); return 0; }
+  let mobilePerf = null;
+  for (const ff of ['mobile', 'desktop']) {
+    const file = join(out, `${base}-lh-${ff}.json`);
+    const args = ['--yes', 'lighthouse@12.8.2', url, '--quiet', '--chrome-flags=--headless=new', '--output=json', `--output-path=${file}`];
+    if (ff === 'desktop') args.push('--preset=desktop');
+    try { run('npx', args, { timeout: 300000 }); } catch (e) { console.log(`WARN lighthouse ${ff} failed: ${e.message}`); continue; }
+    let j;
+    try { j = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { console.log(`WARN cannot read ${file}: ${e.message}`); continue; }
+    const A = j.audits ?? {};
+    const sc = Object.entries(j.categories ?? {}).map(([k, c]) => `${k} ${c.score == null ? 'n/a' : Math.round(c.score * 100)}`);
+    if (ff === 'mobile') { const c = j.categories?.performance?.score; mobilePerf = c == null ? null : Math.round(c * 100); }
+    const dv = (id) => A[id]?.displayValue ?? 'n/a';
+    console.log(`lighthouse ${ff}: ${file}`);
+    console.log(`  scores: ${sc.join(' | ')}`);
+    console.log(`  FCP ${dv('first-contentful-paint')} | LCP ${dv('largest-contentful-paint')} | TBT ${dv('total-blocking-time')} | CLS ${dv('cumulative-layout-shift')} | SI ${dv('speed-index')}`);
+    const lcp = A['largest-contentful-paint-element']?.details?.items;
+    const sel = lcp?.[0]?.items?.[0]?.node?.selector;
+    if (sel) console.log(`  LCP element: ${sel}`);
+    const ph = lcp?.[1]?.items;
+    if (Array.isArray(ph) && ph.length) console.log(`  LCP phases: ${ph.map((p) => `${p.phase} ${Math.round(p.timing ?? 0)}ms`).join(', ')}`);
+    const fails = Object.values(A)
+      .filter((a) => a.score != null && a.score < 0.9 && ['binary', 'numeric', 'metricSavings'].includes(a.scoreDisplayMode))
+      .sort((a, b) => a.score - b.score).slice(0, 6);
+    if (fails.length) {
+      console.log('  failing:');
+      for (const a of fails) console.log(`    - ${a.id} (${Math.round(a.score * 100)})${a.displayValue ? ': ' + a.displayValue : ''}`);
+    }
+  }
+  if (lhMin != null && mobilePerf != null && mobilePerf < lhMin) {
+    console.log(`FAIL mobile performance ${mobilePerf} < ${lhMin}`);
+    return 1;
+  }
+  return 0;
+}
