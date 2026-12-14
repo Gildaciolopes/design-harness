@@ -45,7 +45,7 @@ A rounded element inside a rounded container, near its corner (button or image i
 - If `r_inner` comes out under ~4 px, first reduce the padding. Raising the outer radius instead (`r_outer = r_inner + gap`) is valid geometry, but check it in a render: on a small card a doubled radius (16 → 32) reads as a bubble, the generic soft look of `../studio/references/anti-ai-look.md`.
 - Exempt: pills and circles (`999px` on both already lands concentric), elements far from the parent's corner, and gaps over ~24 px (the two curves are no longer read together).
 - The formula is exact for circular arcs. For continuous ("squircle") corners, e.g. CSS `corner-shape: squircle` or SwiftUI `.continuous`, it is only an approximation: check the render.
-- Native help: SwiftUI on iOS 26+ has `ConcentricRectangle` (`corners: .concentric(minimum:)`, `isUniform:`) with `containerShape(_:)` on the parent. On the web there is no native value yet (CSS proposal: csswg-drafts #7707).
+- How to write it per platform (SwiftUI `ConcentricRectangle` on iOS 26+, UIKit, CSS/Tailwind, React Native, Flutter, Compose), how to measure the gap, multi-level nesting and the report format: `references/nested-radii.md`. Apps and web follow the same rule.
 - Test: for every nested pair with gap ≤ 24 px, `r_outer − r_inner` is within ±1 px of the gap, and no inner radius is negative.
 
 ## Brandbook page (after kit)
