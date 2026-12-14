@@ -34,6 +34,18 @@ Skill triggers also match Portuguese phrases (for example "identidade visual", "
 
 Third-party skills used alongside (installed separately): impeccable, logo-design (kaankiziltug), apple-design and animations (Emil Kowalski), motion-design (LottieFiles), remotion-best-practices.
 
+## Evals
+
+`plugin/evals/` holds regression cases for real lessons (generic SaaS landing, word-as-shape logo, reel-as-truth, landing without approved direction, scroll-reveal flash, logo without brief). Each case is `prompt.md` plus `graders/*.md` (LLM pass/fail criteria, regex checks, and a skill-fired indicator). They run with the official command, from the plugin directory (costs real model calls):
+
+```bash
+cd plugin
+claude plugin eval . --trust-plugin                                            # whole suite, with/without-plugin arms
+claude plugin eval . --trust-plugin --case word-as-shape-logo --runs 1 --ablation none   # one cheap case
+```
+
+Results land in `plugin/evals/results/<timestamp>/` (`report.html`, `aggregate-result.json`). Requires a recent Claude Code (`claude update`).
+
 ## License
 
 MIT, see [LICENSE](LICENSE). The third-party skills mentioned above have their own licenses.
