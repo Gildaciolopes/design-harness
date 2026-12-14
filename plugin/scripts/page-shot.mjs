@@ -18,9 +18,10 @@ Needs: npx playwright + Google Chrome (default when installed) or its chromium (
 --lighthouse   also runs Lighthouse (pinned 12.8.2 via npx) on http(s) URLs, mobile + desktop preset; prints a compact summary
                (scores, FCP/LCP/TBT/CLS/SI, LCP element + phases, up to 6 failing audits). Raw JSON: <name>-lh-<mobile|desktop>.json
                Local files get a WARN and are skipped.
---lh-only      implies --lighthouse and skips the screenshots.
---lh-min n     exit 1 if the mobile performance score (x100) is below n (otherwise Lighthouse never changes the exit code).
-Exit: 0 ok, 1 usage error, 2 crash.
+--lh-only      implies --lighthouse and skips the screenshots; exit 1 if no Lighthouse run succeeds.
+--lh-min n     implies --lighthouse; exit 1 if the mobile performance score (x100) is below n or could not be measured.
+               Without --lh-min/--lh-only, Lighthouse failures are only warnings.
+Exit: 0 ok, 1 usage error or failed Lighthouse gate, 2 crash.
 `;
 
 cli(HELP, { strings: ['out', 'name', 'slice', 'scale', 'browser', 'lh-min'], bools: ['mobile', 'lighthouse', 'lh-only'], defaults: { out: '_shots', slice: '2200', scale: '0.5' }, positionals: 1 }, ({ flags, pos }) => {
@@ -41,10 +42,10 @@ cli(HELP, { strings: ['out', 'name', 'slice', 'scale', 'browser', 'lh-min'], boo
   const lhOnly = !!flags['lh-only'];
   const doLh = !!flags.lighthouse || lhOnly || flags['lh-min'] != null;
   const lhMin = flags['lh-min'] != null ? Number(flags['lh-min']) : null;
-  if (lhMin != null && !(lhMin >= 0 && lhMin <= 100)) throw new UsageError('--lh-min must be 0..100');
+  if (lhMin != null && (flags['lh-min'] === '' || !(lhMin >= 0 && lhMin <= 100))) throw new UsageError('--lh-min must be 0..100');
 
   let code = 0;
-  if (doLh) code = lighthouse(url, out, base, lhMin);
+  if (doLh) code = lighthouse(url, out, base, lhMin, lhOnly);
   if (lhOnly) return code;
 
   // Prefer the installed Google Chrome (no browser download); fall back to playwright's chromium.
@@ -72,9 +73,14 @@ cli(HELP, { strings: ['out', 'name', 'slice', 'scale', 'browser', 'lh-min'], boo
   return code;
 });
 
-function lighthouse(url, out, base, lhMin) {
-  if (!/^https?:\/\//i.test(url)) { console.log('WARN --lighthouse needs an http(s) URL; skipping for local file'); return 0; }
-  let mobilePerf = null;
+// Returns the exit code: 1 when a gate (--lh-min or --lh-only) asked for a result Lighthouse could not give.
+function lighthouse(url, out, base, lhMin, lhOnly) {
+  const strict = lhMin != null || lhOnly;
+  if (!/^https?:\/\//i.test(url)) {
+    console.log(`${strict ? 'FAIL' : 'WARN'} Lighthouse needs an http(s) URL; skipped for a local file`);
+    return strict ? 1 : 0;
+  }
+  let mobilePerf = null, ran = 0;
   for (const ff of ['mobile', 'desktop']) {
     const file = join(out, `${base}-lh-${ff}.json`);
     const args = ['--yes', 'lighthouse@12.8.2', url, '--quiet', '--chrome-flags=--headless=new', '--output=json', `--output-path=${file}`];
@@ -82,6 +88,7 @@ function lighthouse(url, out, base, lhMin) {
     try { run('npx', args, { timeout: 300000 }); } catch (e) { console.log(`WARN lighthouse ${ff} failed: ${e.message}`); continue; }
     let j;
     try { j = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { console.log(`WARN cannot read ${file}: ${e.message}`); continue; }
+    ran++;
     const A = j.audits ?? {};
     const sc = Object.entries(j.categories ?? {}).map(([k, c]) => `${k} ${c.score == null ? 'n/a' : Math.round(c.score * 100)}`);
     if (ff === 'mobile') { const c = j.categories?.performance?.score; mobilePerf = c == null ? null : Math.round(c * 100); }
@@ -102,7 +109,9 @@ function lighthouse(url, out, base, lhMin) {
       for (const a of fails) console.log(`    - ${a.id} (${Math.round(a.score * 100)})${a.displayValue ? ': ' + a.displayValue : ''}`);
     }
   }
-  if (lhMin != null && mobilePerf != null && mobilePerf < lhMin) {
+  if (lhOnly && ran === 0) { console.log('FAIL no Lighthouse run succeeded'); return 1; }
+  if (lhMin != null && mobilePerf == null) { console.log('FAIL mobile performance unavailable, cannot check --lh-min'); return 1; }
+  if (lhMin != null && mobilePerf < lhMin) {
     console.log(`FAIL mobile performance ${mobilePerf} < ${lhMin}`);
     return 1;
   }

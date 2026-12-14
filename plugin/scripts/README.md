@@ -26,8 +26,8 @@ Example: `node palette.mjs --base '#2f6fed' --mode triad --name acme --out brand
 ## page-shot.mjs
 `node page-shot.mjs <url|file.html> [--out dir] [--name base] [--mobile] [--slice 2200] [--scale 0.5] [--browser chrome|chromium] [--lighthouse] [--lh-only] [--lh-min n]`
 Full-page screenshots (desktop 1440, mobile 390) sliced into readable parts. Uses installed Google Chrome by default (no browser download).
-`--lighthouse` also runs Lighthouse (`npx lighthouse@12.8.2`, mobile + `--preset=desktop`, http/https only; local files get a WARN and are skipped) and prints a compact summary per form factor: category scores, FCP/LCP/TBT/CLS/Speed Index, LCP element selector and phases, up to 6 failing audits. Raw JSON: `<name>-lh-mobile.json` / `<name>-lh-desktop.json`. `--lh-only` skips screenshots. `--lh-min n` exits 1 if the mobile performance score is below n (default: report only, exit 0).
-Example: `node page-shot.mjs http://localhost:4320/ --lh-only --lh-min 80 --out /tmp/lh`
+`--lighthouse` also runs Lighthouse (`npx --yes lighthouse@12.8.2`: the pinned package is fetched once into the npx cache; mobile + `--preset=desktop`, http/https only; local files get a WARN and are skipped) and prints a compact summary per form factor: category scores, FCP/LCP/TBT/CLS/Speed Index, LCP element selector and phases, up to 6 failing audits. Raw JSON: `<name>-lh-mobile.json` / `<name>-lh-desktop.json`. `--lh-only` skips screenshots and exits 1 if no run succeeds. `--lh-min n` implies `--lighthouse` and exits 1 if the mobile performance score is below n or could not be measured (without a gate: report only, exit 0).
+Example: `node page-shot.mjs http://localhost:4320/ --lh-only --lh-min 80 --out _lh`
 
 ## text-outline.mjs
 `node text-outline.mjs --font <file.ttf|otf|woff> --text "yoko" [--size 200] [--tracking 0] [--out out.svg]`
