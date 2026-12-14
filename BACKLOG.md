@@ -41,4 +41,4 @@ Status v0.2.0 (2026-12-12): itens 1–16 resolvidos (scripts svg-bool, lockup, p
 25. **Agentes de crítica com papéis fixos** para referências externas (reels, sites): `art-director` (visual) + pesquisador web (evidência), sempre com "o que está certo / errado / já coberto / regra testável". Hoje montado ad hoc.
 26. **Ingestão de reels como script** (`reel-ingest.mjs`: yt-dlp → whisper-cli → frames → contact sheet → entrada no INDEX com slots de crítica).
 27. **Evals do plugin**: casos de regressão (ex.: "landing SaaS genérica" deve ser recusada pelo anti-ai-look; teste de legibilidade da palavra-forma).
-28. **LICENSE**: definir licença antes de divulgar o repo público.
+28. ~~**LICENSE**~~: MIT (2026-12-14).

@@ -29,3 +29,7 @@ Comece pela skill `atelie:studio` ("quero uma identidade visual para X"). Ela l�
 - `PROPOSTA.md` (arquitetura) · `BACKLOG.md` (achados de uso real)
 
 Skills de terceiros usadas junto (instaladas à parte): impeccable, logo-design (kaankiziltug), apple-design e animações (Emil Kowalski), motion-design (LottieFiles), remotion-best-practices.
+
+## Licença
+
+MIT, ver [LICENSE](LICENSE). As skills de terceiros citadas acima têm licenças próprias.
