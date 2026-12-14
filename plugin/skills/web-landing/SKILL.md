@@ -12,7 +12,7 @@ Scripts: `${CLAUDE_PLUGIN_ROOT}/scripts/` (`page-shot.mjs`, `present.mjs`; see i
 ## 1. Preconditions
 
 1. `BRAND.md` and `DESIGN.md` exist (root or `docs/brand/<brand>/`). Missing BRAND.md: run `brand-strategy`. Missing DESIGN.md: run `color-type`. Do not start a page without them.
-2. Read `references/anti-ai-look.md` and `references/web-anti-ai.md` (in `studio/`) before drafting anything. Use installed `impeccable` / `apple-design` for craft, with this DESIGN.md as the source of tokens.
+2. Read `../studio/references/anti-ai-look.md` and `../studio/references/web-anti-ai.md` (relative to this skill's base directory) before drafting anything. Use installed `impeccable` / `apple-design` for craft, with this DESIGN.md as the source of tokens.
 3. Inventory existing material (old landing, drafts, copy, screenshots). It is evidence, not decision: ask what stays. Never inherit a metaphor the user did not approve (case-bate-nota: a rejected landing's metaphor cost three rounds).
 4. Get real copy (headline, subhead, CTA, proof). No lorem ipsum, no "Your headline here".
 
@@ -70,7 +70,7 @@ Full rationale in the implementation-lessons section of `web-anti-ai.md`.
 
 - `page-shot` desktop + mobile, then `Read` the PNGs. Look for overflow, clipped text, broken order on 390 px.
 - Project checks: typecheck, build, e2e (whatever `package.json` defines). Fix before showing.
-- If present in `plugin/scripts/`: `motion-diag` (hidden-state / reduced-motion check), `css-collide` (duplicate class names), `lighthouse`, `page-record` (screen recording). If a script is absent, do the check by hand; do not invent it.
+- Scripts in `../../scripts/` (relative to this skill's base directory; run with `--help` first): `motion-diag.mjs` (text visible before its reveal, reduced-motion), `css-collide.mjs` (the same class defined in unrelated blocks of a global stylesheet), `page-shot.mjs --lighthouse` (scores, LCP element; `--lh-min` as a gate), `page-record.mjs` (demo video). If a script is missing in an older install, do the check by hand; do not invent it.
 - Contrast from DESIGN.md is already proven; do not introduce off-token colors.
 
 ## 8. Delivery
@@ -80,7 +80,7 @@ Full rationale in the implementation-lessons section of `web-anti-ai.md`.
 - Favicon set from `kit-export.mjs` (the approved logo), plus `apple-touch-icon` and manifest icons.
 - OG image 1200x630 (+ Twitter card): render from the brand, check with `page-shot`. Title, description, canonical.
 - JSON-LD (`Organization`, `WebSite`, plus `Product`/`FAQPage` if the content has them). Validate it parses.
-- Demo video for stakeholders: screen recording of the scroll and key interactions (`page-record` if present, otherwise `remotion-best-practices`).
+- Demo video for stakeholders: screen recording of the scroll and key interactions (`page-record.mjs`, or `remotion-best-practices` for an edited piece).
 - Final summary to the user: what shipped, scores, open items. Do not push or deploy unless asked.
 
 ## Rules of thumb
