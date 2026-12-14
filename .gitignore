@@ -10,4 +10,6 @@ references/reels/*/frames/
 references/reels/*/transcript.txt
 references/reels/*/caption.txt
 references/reels/*/contact-sheet.jpg
-references/reels/*/video.mp4
+references/reels/*/video.*
+references/reels/*/*.info.json
+references/reels/*/*.tmp.wav
