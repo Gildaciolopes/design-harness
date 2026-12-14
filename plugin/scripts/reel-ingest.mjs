@@ -2,6 +2,7 @@
 import { cli, UsageError } from './lib/cli.mjs';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync, readdirSync, renameSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { homedir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 
@@ -28,6 +29,7 @@ const sh = (cmd, args, opts = {}) => {
 const clean = (u) => { const x = new URL(u); x.search = ''; x.hash = ''; return x.href.replace(/\/$/, ''); };
 
 // Meaningful first sentence(s) of a caption/transcript: no hashtags, mentions, CJK, emoji, CTAs, dot runs.
+// The CTA list also holds Portuguese tokens (link na bio, comenta, segue, siga, salva) on purpose: many source reels are Brazilian.
 const CTA = /link (in|na) (the )?bio|\bcomenta\b|\bcoment[ae]\b|\bcomment\b|\bsegue\b|\bfollow\b|\bsiga\b|\bsalva\b|\bsave this\b/i;
 export function claimFrom(text, maxSentences = 1) {
   const lines = String(text || '').split('\n').map((l) => l
@@ -40,7 +42,8 @@ export function claimFrom(text, maxSentences = 1) {
   return sentences.map((s) => s.trim()).filter((s) => /[\p{L}\p{N}]{2}/u.test(s) && !CTA.test(s)).slice(0, maxSentences).join(' ');
 }
 
-cli(HELP, {
+// Run the CLI only when executed directly, so claimFrom can be imported by tests.
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) cli(HELP, {
   strings: ['slug', 'root', 'lang', 'model', 'every', 'index'], bools: ['no-index'],
   defaults: { root: 'references/reels', lang: 'auto', every: '2', model: join(homedir(), '.cache/whisper/ggml-large-v3-turbo-q5_0.bin') },
   positionals: 1,
@@ -54,10 +57,20 @@ cli(HELP, {
   if (!(every > 0)) throw new UsageError('--every must be > 0');
 
   const dir = resolve(flags.root, slug), framesDir = join(dir, 'frames');
-  mkdirSync(framesDir, { recursive: true });
+  const existed = existsSync(dir);
+  mkdirSync(dir, { recursive: true });
+  // Re-runs start clean: stale frames, videos, info and transcripts from an earlier (or aborted) run are removed.
+  rmSync(framesDir, { recursive: true, force: true });
+  for (const f of readdirSync(dir)) if (/^video\.|\.info\.json$|^transcript\.txt$|^contact-sheet\.jpg$|\.tmp\.wav$/.test(f)) rmSync(join(dir, f), { force: true });
+  mkdirSync(framesDir);
 
   // 1. download (original url incl. query is only passed to yt-dlp, never written)
-  sh('yt-dlp', ['-q', '--no-warnings', '-o', join(dir, 'video.%(ext)s'), '--write-info-json', pos[0]]);
+  try {
+    sh('yt-dlp', ['-q', '--no-warnings', '-o', join(dir, 'video.%(ext)s'), '--write-info-json', pos[0]]);
+  } catch (e) {
+    if (!existed) rmSync(dir, { recursive: true, force: true });
+    throw e;
+  }
   const infoPath = readdirSync(dir).find((f) => f.endsWith('.info.json'));
   const info = infoPath ? JSON.parse(readFileSync(join(dir, infoPath), 'utf8')) : {};
   const video = readdirSync(dir).find((f) => /^video\.(mp4|mkv|webm|mov)$/.test(f));
@@ -89,7 +102,7 @@ cli(HELP, {
   tmp.forEach((f, i) => renameSync(join(framesDir, f), join(framesDir, `t${(i * every).toFixed(2).padStart(6, '0')}s.jpg`)));
   const cols = 6, rows = Math.max(1, Math.ceil(tmp.length / cols));
   sh('ffmpeg', ['-y', '-v', 'error', '-i', vpath, '-vf', `fps=1/${every},scale=240:-1,tile=${cols}x${rows}`, '-frames:v', '1', '-q:v', '3', join(dir, 'contact-sheet.jpg')]);
-  const duration = Number(sh('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', vpath]).stdout);
+  const duration = parseFloat(sh('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', vpath]).stdout);
 
   // 4. index
   let indexed = 'skipped (--no-index)';
@@ -111,6 +124,6 @@ cli(HELP, {
     }
   }
 
-  console.log(`dir:        ${dir}\nvideo:      ${vpath}\ncaption:    ${join(dir, 'caption.txt')}\ntranscript: ${existsSync(join(dir, 'transcript.txt')) ? join(dir, 'transcript.txt') : '(none)'}\nframes:     ${tmp.length} in ${framesDir}\nsheet:      ${join(dir, 'contact-sheet.jpg')}\nduration:   ${duration.toFixed(1)}s\nindex:      ${indexed}`);
+  console.log(`dir:        ${dir}\nvideo:      ${vpath}\ncaption:    ${join(dir, 'caption.txt')}\ntranscript: ${existsSync(join(dir, 'transcript.txt')) ? join(dir, 'transcript.txt') : '(none)'}\nframes:     ${tmp.length} in ${framesDir}\nsheet:      ${join(dir, 'contact-sheet.jpg')}\nduration:   ${Number.isFinite(duration) ? duration.toFixed(1) + 's' : 'unknown'}\nindex:      ${indexed}`);
   console.log('\nReminder: critique with the reference-critic workflow before adding rules; never take reels as truth.');
 });
