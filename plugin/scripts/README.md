@@ -23,6 +23,12 @@ Row (f) avatar: mark (white mono, 58% of the diameter, nudged 3% left) in a `--b
 Example: `node palette.mjs --base '#2f6fed' --mode triad --name acme --out brand` -> `acme.palette.json`, `.tokens.css`, `.swatches.svg/.png`
 `--scheme ink-accent` = 60 surface / 30 dark / 10 primary (ink + one signal color); default `brand-led` = 60 surface / 30 primary / 10 accent. `--roles` overrides the allocation (shares sum to 100; roles: surface, primary, accent, light, dark, neutral). `--ink` sets the dark role. `--mode mono` accent is the same hue at OKLCH L +-0.25 (side with better contrast on surface). Roles under 3:1 on surface get a `WARN never use ... as text on light` line (also `warnings` in the JSON).
 
+## page-shot.mjs
+`node page-shot.mjs <url|file.html> [--out dir] [--name base] [--mobile] [--slice 2200] [--scale 0.5] [--browser chrome|chromium] [--lighthouse] [--lh-only] [--lh-min n]`
+Full-page screenshots (desktop 1440, mobile 390) sliced into readable parts. Uses installed Google Chrome by default (no browser download).
+`--lighthouse` also runs Lighthouse (`npx --yes lighthouse@12.8.2`: the pinned package is fetched once into the npx cache; mobile + `--preset=desktop`, http/https only; local files get a WARN and are skipped) and prints a compact summary per form factor: category scores, FCP/LCP/TBT/CLS/Speed Index, LCP element selector and phases, up to 6 failing audits. Raw JSON: `<name>-lh-mobile.json` / `<name>-lh-desktop.json`. `--lh-only` skips screenshots and exits 1 if no run succeeds. `--lh-min n` implies `--lighthouse` and exits 1 if the mobile performance score is below n or could not be measured (without a gate: report only, exit 0).
+Example: `node page-shot.mjs http://localhost:4320/ --lh-only --lh-min 80 --out _lh`
+
 ## text-outline.mjs
 `node text-outline.mjs --font <file.ttf|otf|woff> --text "yoko" [--size 200] [--tracking 0] [--out out.svg]`
 Example: `node text-outline.mjs --font brand/fonts/inter-700-normal.ttf --text atelie --tracking 20 --out wordmark.svg`
@@ -68,10 +74,6 @@ Layered output (symbol `evenodd` + word `nonzero`), no booleans. `inline` = the 
 ## present.mjs
 `node present.mjs config.json --out choose.html`
 Comparison page for the user to choose by number. Config: `{title, lead, ask, brandColor, ink, canvas, options:[{id,name,desc,symbol,lockup,recommended}], contexts:["big","whatsapp","sizes","header","dark","brand"]}`. Open it with `open choose.html`.
-
-## page-shot.mjs
-`node page-shot.mjs <url|file.html> [--out dir] [--name base] [--mobile] [--slice 2200] [--scale 0.5] [--browser chrome|chromium]`
-Full-page screenshots (desktop 1440, mobile 390) sliced into readable parts. Uses installed Google Chrome by default (no browser download).
 
 ## Note: text-outline.mjs
 Lays out glyphs itself (charToGlyph + kerning + tracking): opentype.js 2.0.1 crashes on some GSUB tables, so ligatures/contextual alternates are not applied. Fine for logos.
