@@ -1,35 +1,39 @@
 # design-harness · plugin `atelie`
 
-Harness de design para o Claude Code: estratégia de marca, logos em SVG, sistema de cor e tipo, prompts para IA de imagem, e (próximas fases) landing pages e motion.
+A design harness for Claude Code: brand strategy, SVG logos, color and type systems, prompts for image-generation models, and (upcoming phases) landing pages and motion.
 
-## Instalar / atualizar
+atelie is a Claude Code plugin made of skills, an adversarial art-director agent, a hook that renders and audits every SVG you write, and a set of Node scripts. Raster images are left to external models (GPT Image, Ideogram, Nano Banana, Midjourney); atelie writes the prompts.
+
+## Install / update
 
 ```bash
-claude plugin marketplace add ~/projects/design-harness   # 1ª vez
-claude plugin install atelie@atelie-local                  # 1ª vez
-claude plugin update atelie@atelie-local                   # depois de editar o repo
-cd plugin/scripts && npm install                           # deps dos scripts
+claude plugin marketplace add Gildaciolopes/design-harness   # first time (or a local clone path)
+claude plugin install atelie@atelie-local                     # first time
+claude plugin update atelie@atelie-local                      # after pulling / editing
+cd plugin/scripts && npm install                              # script dependencies (clone needed for scripts)
 ```
 
-**Reinicie o Claude Code** depois de instalar ou atualizar: skills e hooks só carregam numa sessão nova.
+**Restart Claude Code** after installing or updating: skills and hooks only load in a new session.
 
-Ferramentas do sistema: `brew install resvg potrace imagemagick librsvg` · `npm i -g svgo` · Playwright via `npx`.
+System tools: `brew install resvg potrace imagemagick librsvg` · `npm i -g svgo` · Playwright via `npx`.
 
-## Uso
+## Usage
 
-Comece pela skill `atelie:studio` ("quero uma identidade visual para X"). Ela lê/cria `BRAND.md` e `DESIGN.md` (na raiz ou em `docs/brand/<marca>/`) e roteia para `brand-strategy`, `logo-svg`, `color-type`, `image-prompts`. Decisões são tomadas por páginas de comparação abertas no navegador (`scripts/present.mjs`).
+Start with the `atelie:studio` skill ("I want a visual identity for X"). It reads or creates `BRAND.md` and `DESIGN.md` (at the repo root or in `docs/brand/<brand>/`) and routes to `brand-strategy`, `logo-svg`, `color-type` and `image-prompts`. Decisions are made through comparison pages opened in the browser (`scripts/present.mjs`).
 
-## Estrutura
+Skill triggers also match Portuguese phrases (for example "identidade visual", "nova marca").
+
+## Structure
 
 - `plugin/skills/` — studio, brand-strategy, logo-svg, color-type, image-prompts
-- `plugin/agents/art-director.md` — crítico adversarial sobre PNGs renderizados
-- `plugin/hooks/` — renderiza e audita todo `.svg` escrito
-- `plugin/scripts/` — ver `plugin/scripts/README.md`
-- `references/` — índice de 22 reels curados com crítica (`reels/INDEX.md`; vídeos, frames e transcrições ficam só locais, por serem dos criadores), pesquisa, ferramentas instaladas
-- `PROPOSTA.md` (arquitetura) · `BACKLOG.md` (achados de uso real)
+- `plugin/agents/art-director.md` — adversarial critic that judges rendered PNGs
+- `plugin/hooks/` — renders and audits every `.svg` written
+- `plugin/scripts/` — see `plugin/scripts/README.md`
+- `references/` — index of 22 curated reels with critiques (`reels/INDEX.md`; videos, frames and transcripts stay local only, since they belong to their creators), research, installed tools
+- `PROPOSTA.md` (architecture proposal) · `BACKLOG.md` (findings from real use)
 
-Skills de terceiros usadas junto (instaladas à parte): impeccable, logo-design (kaankiziltug), apple-design e animações (Emil Kowalski), motion-design (LottieFiles), remotion-best-practices.
+Third-party skills used alongside (installed separately): impeccable, logo-design (kaankiziltug), apple-design and animations (Emil Kowalski), motion-design (LottieFiles), remotion-best-practices.
 
-## Licença
+## License
 
-MIT, ver [LICENSE](LICENSE). As skills de terceiros citadas acima têm licenças próprias.
+MIT, see [LICENSE](LICENSE). The third-party skills mentioned above have their own licenses.

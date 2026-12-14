@@ -1,34 +1,34 @@
-# Lições dos reels (análises em references/reels/INDEX.md; frames ficam locais)
+# Lessons from the reels (analyses in references/reels/INDEX.md; frames stay local)
 
-## Kimura — semiótica (semiotica-logo/)
-- Wollner: "você não pode usar um parafuso no seu logotipo" — signo preso ao produto fica obsoleto quando a marca diversifica, e é a 1ª ideia de qualquer um → baixa distinção.
-- Paul Rand: idealmente o logo sugere a empresa, mas raramente é possível ou necessário.
-- A maioria das grandes marcas não desenha o produto.
-- Tabela Ícone / Índice / Símbolo para sair do óbvio. New Balance = índice (rastro de velocidade) + símbolo (letras).
+## Kimura — semiotics (semiotica-logo/)
+- Wollner: "você não pode usar um parafuso no seu logotipo" (you can't use a screw in your logotype) — a sign tied to the product becomes obsolete when the brand diversifies, and it is everyone's 1st idea → low distinctiveness.
+- Paul Rand: ideally the logo hints at the company, but that is rarely possible or necessary.
+- Most big brands don't draw the product.
+- Icon / Index / Symbol table to get past the obvious. New Balance = index (speed trail) + symbol (letters).
 
 ## Sign types (tipos-de-signo-logotipo-isologo/)
-Logotipo (Disney, Coca-Cola) · Isotipo (NY Yankees, Lacoste, Playboy) · Imagotipo (Spotify, Red Bull) · Isologo (Chupa Chups, Häagen-Dazs, Burger King). Anti-exemplo: badges/mascotes genéricos gerados por IA.
+Logotipo (Disney, Coca-Cola) · Isotipo (NY Yankees, Lacoste, Playboy) · Imagotipo (Spotify, Red Bull) · Isologo (Chupa Chups, Häagen-Dazs, Burger King). Counter-example: generic AI-generated badges/mascots.
 
-## Yoko Coffee — "como nascem marcas sem IA" (marca-sem-ia-yoko-coffee/)
-1. Acidente real (café derramado → anel no papel) = índice.
-2. Pesquisa cultural: 豆 (mame, grão) parece um copinho = símbolo com duplo sentido.
-3. Vetorização à mão do anel, mantendo irregularidade.
-4. Wordmark "yoko" geométrico com ajuste fino de junções (medidas no Illustrator).
-5. Lockups: horizontal, vertical, selo circular com texto em arco ("YOKO · JAPANESE COFFEE").
-6. Aplicações: copo, embalagem, cartão, placa luminosa. Cor única azul royal + branco.
+## Yoko Coffee — "how brands are born without AI" (marca-sem-ia-yoko-coffee/)
+1. Real accident (spilled coffee → ring on paper) = index.
+2. Cultural research: 豆 (mame, bean) looks like a little cup = symbol with a double meaning.
+3. Hand vectorization of the ring, keeping the irregularity.
+4. Geometric "yoko" wordmark with fine junction adjustment (measured in Illustrator).
+5. Lockups: horizontal, vertical, circular seal with arced text ("YOKO · JAPANESE COFFEE").
+6. Applications: cup, packaging, card, illuminated sign. Single royal blue + white.
 
 ## Sarjoey — redesign (logo-redesign-antes-depois/)
-Kooked, AR Barbers, Brick Yard, Patty Burgers. Padrão do "depois":
-- Menos elementos; ilustração fundida à letra (faca vira swash; guindaste vira o A; navalha vira corte no A).
-- Lettering custom com peso maior e ritmo; legível pequeno.
-- Paleta 2 cores, contraste forte.
+Kooked, AR Barbers, Brick Yard, Patty Burgers. The "after" pattern:
+- Fewer elements; illustration fused with the letter (knife becomes swash; crane becomes the A; razor becomes a cut in the A).
+- Custom lettering with heavier weight and rhythm; legible small.
+- 2-color palette, strong contrast.
 
-## Duo — entregáveis de identidade (identidade-visual-duo-banco/)
-Logo principal + versões (branco, azul, navy, degradê) · símbolo isolado em grid de fundos · paleta (royal, navy, quase-preto, menta destaque) · pattern de arcos concêntricos derivado do símbolo + slogan · tipografia (Koltav) specimen · mockups (app, cartão, ícone).
+## Duo — identity deliverables (identidade-visual-duo-banco/)
+Main logo + versions (white, blue, navy, gradient) · isolated symbol on a grid of backgrounds · palette (royal, navy, near-black, mint highlight) · concentric-arc pattern derived from the symbol + slogan · typography (Koltav) specimen · mockups (app, card, icon).
 
-## Palavra que vira forma: WHALE em baleia (whale-chatgpt-vs-pro/, criticado)
-O reel vende a palavra deformada na silhueta do animal como "pro" contra "ícone + caixa-alta espaçada = ChatGPT". O resultado "pro" lê baleia antes de WHALE, o W esmaga, H e A se fundem, a cauda corta o E, e a 16 px vira mancha. É envelope do Illustrator, não lettering desenhado; e é signo literal (regra do Wollner).
-- Teste obrigatório: a 32 px e 16 px, preto chapado, sem legenda, alguém que não sabe a palavra consegue digitá-la? Se não, desfaça a deformação.
-- Deforme 1–2 letras, nunca a palavra inteira. Peso de traço constante (desenhe os paths, sem envelope). Contraformas abertas a 16 px.
-- A forma tem de ser uma ideia específica, não o animal/objeto literal do produto.
-- É uma técnica entre outras, não "pro vs IA". Casos que funcionam (FedEx, Toblerone) escondem a forma sem sacrificar a leitura.
+## A word that becomes a shape: WHALE as a whale (whale-chatgpt-vs-pro/, critiqued)
+The reel sells the word deformed into the animal's silhouette as "pro" versus "icon + spaced caps = ChatGPT". The "pro" result reads whale before WHALE, the W is crushed, H and A merge, the tail cuts the E, and at 16 px it becomes a smudge. It is an Illustrator envelope, not drawn lettering; and it is a literal sign (Wollner's rule).
+- Mandatory test: at 32 px and 16 px, flat black, no caption, can someone who doesn't know the word type it? If not, undo the deformation.
+- Deform 1–2 letters, never the whole word. Constant stroke weight (draw the paths, no envelope). Counters open at 16 px.
+- The shape must be a specific idea, not the literal animal/object of the product.
+- It is one technique among others, not "pro vs AI". Cases that work (FedEx, Toblerone) hide the shape without sacrificing legibility.

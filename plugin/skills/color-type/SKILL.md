@@ -5,19 +5,19 @@ description: Build a brand color and typography system with proven contrast and 
 
 # atelie · color-type
 
-Read `BRAND.md` first (archetype, adjectives, "nunca é", where it lives). Scripts in `../../scripts/` relative to this skill's base dir.
+Read `BRAND.md` first (archetype, adjectives, "never is", where it lives). Scripts in `../../scripts/` relative to this skill's base dir.
 
 ## Color
 
 1. **Pick the base** from the brief, not from taste: archetype temperature + category clichés to avoid (fintech blue only if reinvented). Ownable in category > pretty.
 2. **Pick the harmony** (say why):
-   - monocromática — elegante, sério; análogas — harmonia calma; complementar — atenção máxima;
-   - complementar dividida — atenção suave (user's favorite: análogas + oposta);
-   - triângulo / retângulo / quadrado — sistemas ricos (ilustração, produto com categorias).
-   - **golden** — base H; destaque = H − 137,5° com brilho 95; claro = saturação × 0,382 e brilho 81; escuro = brilho × 0,382.
+   - monochromatic — elegant, serious; analogous — calm harmony; complementary — maximum attention;
+   - split complementary — soft attention (user's favorite: analogous + opposite);
+   - triad / rectangle / square — rich systems (illustration, product with categories).
+   - **golden** — base H; accent = H − 137.5° with brightness 95; light = saturation × 0.382 and brightness 81; dark = brightness × 0.382.
 3. Generate: `node <scripts>/palette.mjs --base "#HEX" --mode golden|analogous|complementary|split|triad|tetrad|mono --name <brand> --out brand/color`
    Read the swatches PNG. Iterate base/mode until it feels like BRAND.md.
-4. **Allocate 60-30-10**: 60 fundo, 30 conteúdo/superfícies, 10 destaque (CTA, foco). One accent. If everything is loud, nothing is.
+4. **Allocate 60-30-10**: 60 background, 30 content/surfaces, 10 accent (CTA, focus). One accent. If everything is loud, nothing is.
    - Brand "ink + one signal color" (Bate Nota: ink #191A1C + yellow #FFC72C): `--scheme ink-accent --ink "#191A1C"` → 60 surface / 30 ink / 10 signal. Override anything with `--roles "60=surface,30=dark,10=primary"`.
    - Brand color ≠ status color. "ok" = green, "attention/error" = clay/brick; the brand color never means success or failure.
 5. **Contrast**: body text ≥ 4.5:1, large text/UI ≥ 3:1. Fix by moving L in OKLCH, never by guessing.
@@ -31,7 +31,7 @@ Reference trios the user liked (from reels): `#5B08E8 #FDFEFF #FF167A` · `#F766
 - Avoid unreasoned defaults (Inter/Roboto/Arial) and the "huge serif italic on cream/black" AI look.
 - Sources: Google Fonts / Fontsource (OFL — safe for logos and web), Fontshare (ITF free license — check terms). Fetch with `font-fetch.mjs`.
 - Scale: modular ratio by density — 1.2 (dense UI), 1.25 (product), 1.333 (marketing), 1.5 (editorial/landing hero). Base 16 px. Line-height 1.4–1.6 text, 1.0–1.15 display. Tracking: tighten display (−1 to −3 %), loosen small caps/labels (+4–8 %).
-- Test with real copy from the product, in PT-BR (accents! ç ã õ).
+- Test with real copy from the product, in the user's language (check that diacritics render, e.g. PT-BR ç ã õ).
 
 ## Tokens → DESIGN.md
 

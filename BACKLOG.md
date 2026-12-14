@@ -1,44 +1,44 @@
-# Backlog do atelie
+# atelie backlog
 
-Status v0.2.0 (2026-12-12): itens 1–16 resolvidos (scripts svg-bool, lockup, present, page-shot; palette schemes; test-sheet wordmark/avatar; audit/kit container; skills com lições). Abertos abaixo em "Próximos".
+Status v0.2.0 (2026-12-12): items 1–16 resolved (scripts svg-bool, lockup, present, page-shot; palette schemes; test-sheet wordmark/avatar; audit/kit container; skills with lessons). Open items below under "Next".
 
-## Achados do 1º teste real (Bate Nota, sushifan-platform, 2026-12-12)
+## Findings from the 1st real test (Bate Nota, sushifan-platform, 2026-12-12)
 
-1. **Plugin instalado no meio da sessão não carrega** skills/hook até a próxima sessão. Documentar no README: "reinicie o Claude Code após instalar/atualizar".
-2. **Repo com várias marcas** (Fox → Bate Nota, Vira Rotina, Kiriwa): contrato `BRAND.md` na raiz não serve. Suportar `docs/brand/<marca>/BRAND.md` (studio deve procurar ali e perguntar qual marca).
-3. **Booleanas faltam**: cortar a linha de split-flap nas letras exigiu paper.js (`paper@0.12.18`, roda em node puro, sem jsdom). Criar `svg-bool.mjs` (unite / subtract / intersect / cut-gap horizontal|vertical) e citar em logo-svg.
-4. **palette.mjs aloca 60-30-10 fixo** (30 = primary). Marca "tinta + amarelo de destaque" precisa 60 surface / 30 ink / 10 accent. Adicionar `--scheme ink-accent|brand-led` ou `--roles 60=surface,30=dark,10=primary`. Modo `mono` gera accent quase igual ao primary (#ffc403 vs #ffc72c) — inútil; trocar por accent derivado de L.
-5. **test-sheet com wordmark**: logos largos ficam minúsculos nas linhas 16–64 px (encaixa em caixa NxN). Modo wordmark: dimensionar pela altura.
-6. **Screenshot de site**: extensão Chrome indisponível; `npx playwright screenshot --full-page` + `magick -crop` funcionou. Virar `page-shot.mjs` (desktop + mobile, fatias legíveis) para revisar landings.
-7. **Folha de teste não tem círculo** (avatar WhatsApp/Instagram). Adicionar linha "dentro de círculo 40/96 px" — é o ponto de contato nº 1 de muitos produtos.
-8. text-outline sem ligaduras (opentype.js 2.0.1 quebra no GSUB do Inter). Ok para logos; documentar.
-9. **svg-audit não entende arquivos de avatar/container** (círculo full-bleed → WARN margem; transform no grupo) — aceitar sufixo `-avatar`/`-icon-container`.
-10. **Gerador de lockup** (alinhamento por linha-chave: corte do símbolo = corte do nome, gap símbolo→nome em unidades de cap) foi feito à mão com paper.js → virar `lockup.mjs`.
-11. **Art-director como reviewer sonnet funcionou bem** (crítica concreta em unidades, KILL justificado com referência real). Manter; dar a ele a folha de teste + board de lockup/avatar juntos.
-12. **Página de apresentação/comparação** (variantes × contextos: avatar WhatsApp, tamanhos, lockup claro/escuro) gerada à mão em python 2x → virar `present.mjs` no harness; é o que o usuário usa pra decidir.
-13. **brand-strategy: não herdar conceito de material existente sem validar** — o split-flap veio de uma landing que o usuário rejeitou e contaminou 3 rodadas. Regra: listar "o que já existe" e perguntar o que fica antes de usar como pilar.
-14. **Usuário não-designer decide melhor por comparação visual em contexto** (6 opções lado a lado no cabeçalho/escuro/amarelo) do que por lista de conceitos em texto. Pular o checkpoint em texto; mostrar 4-6 renders.
-15. **Bug de lockup**: unir glifos de fonte (contornos sobrepostos) com evenodd cria buracos/riscos; `reorient` do paper quebra letras. Solução: lockup em camadas (símbolo evenodd + nome nonzero), sem booleana. Levar ao `lockup.mjs`.
-16. **kit-export**: rodar 2x no mesmo --out sobrescreve favicon/; mono de arquivo com container (avatar) gera disco liso — pular mono quando houver <circle>/<rect> de fundo.
+1. **A plugin installed mid-session does not load** its skills/hook until the next session. Document in the README: "restart Claude Code after installing/updating".
+2. **Repo with several brands** (Fox → Bate Nota, Vira Rotina, Kiriwa): a `BRAND.md` contract at the root does not work. Support `docs/brand/<brand>/BRAND.md` (studio should look there and ask which brand).
+3. **Booleans missing**: cutting the split-flap line through the letters required paper.js (`paper@0.12.18`, runs in plain node, no jsdom). Create `svg-bool.mjs` (unite / subtract / intersect / horizontal|vertical cut-gap) and cite it in logo-svg.
+4. **palette.mjs allocates a fixed 60-30-10** (30 = primary). A "ink + highlight yellow" brand needs 60 surface / 30 ink / 10 accent. Add `--scheme ink-accent|brand-led` or `--roles 60=surface,30=dark,10=primary`. `mono` mode generates an accent almost equal to the primary (#ffc403 vs #ffc72c) — useless; replace with an L-derived accent.
+5. **test-sheet with wordmark**: wide logos become tiny in the 16–64 px rows (fit in an NxN box). Wordmark mode: size by height.
+6. **Site screenshot**: Chrome extension unavailable; `npx playwright screenshot --full-page` + `magick -crop` worked. Turn it into `page-shot.mjs` (desktop + mobile, readable slices) to review landings.
+7. **Test sheet has no circle** (WhatsApp/Instagram avatar). Add a "inside a 40/96 px circle" row — it is the #1 touchpoint for many products.
+8. text-outline has no ligatures (opentype.js 2.0.1 breaks on Inter's GSUB). Fine for logos; document it.
+9. **svg-audit does not understand avatar/container files** (full-bleed circle → WARN margin; transform on the group) — accept the `-avatar`/`-icon-container` suffix.
+10. **Lockup generator** (alignment by key line: symbol cut = name cut, symbol→name gap in cap units) was done by hand with paper.js → turn it into `lockup.mjs`.
+11. **Art-director as a sonnet reviewer worked well** (concrete critique in units, justified KILL with a real reference). Keep it; give it the test sheet + lockup/avatar board together.
+12. **Presentation/comparison page** (variants × contexts: WhatsApp avatar, sizes, light/dark lockup) generated by hand in python 2x → turn it into `present.mjs` in the harness; it is what the user uses to decide.
+13. **brand-strategy: do not inherit a concept from existing material without validating it** — the split-flap came from a landing page the user rejected and contaminated 3 rounds. Rule: list "what already exists" and ask what stays before using it as a pillar.
+14. **A non-designer user decides better by visual comparison in context** (6 options side by side in the header/dark/yellow) than from a text list of concepts. Skip the text checkpoint; show 4-6 renders.
+15. **Lockup bug**: uniting font glyphs (overlapping contours) with evenodd creates holes/streaks; paper's `reorient` breaks letters. Solution: layered lockup (evenodd symbol + nonzero name), no boolean. Carry into `lockup.mjs`.
+16. **kit-export**: running twice on the same --out overwrites favicon/; mono of a file with a container (avatar) generates a plain disc — skip mono when there is a background <circle>/<rect>.
 
-## Próximos
-- Fase 2: brandbook gerado por script (hoje à mão em python) e pattern derivado do símbolo.
-- Fase 3: skill web-landing (sobre impeccable) — primeiro uso: landing do Bate Nota.
-- Fase 4: motion (logo reveal com Remotion).
-- detectContainer só olha o 1º elemento pintado (avatar desenhado com <path> só é detectado pelo nome).
+## Next
+- Phase 2: brandbook generated by script (today by hand in python) and pattern derived from the symbol.
+- Phase 3: web-landing skill (on top of impeccable) — first use: the Bate Nota landing.
+- Phase 4: motion (logo reveal with Remotion).
+- detectContainer only looks at the 1st painted element (an avatar drawn with a <path> is detected only by name).
 
-## Achados da landing Bate Nota (2026-12-12)
-17. **Landing construída inteira sem aprovar direção** → usuário: "ficou muito ruim, até a da Vercel estava melhor". Virou template SaaS (cartões brancos, títulos médios, marca sumida). Regra para a futura skill web-landing: primeiro 3 direções só da primeira dobra (comps HTML com copy real, desktop+mobile), usuário escolhe, só então a página inteira.
-18. **Ao remover uma metáfora rejeitada, pôr outra ideia forte no lugar** (não deixar vazio): tipografia gigante, cor cheia, o produto (conversa) como herói.
-19. **page-shot full-page não captura estado final de animação/posicionamento absoluto** em alguns casos; adicionar modo `--viewport` (screenshot só da dobra, após espera) — usado à mão com playwright.
+## Findings from the Bate Nota landing (2026-12-12)
+17. **Landing built entirely without approving a direction** → user: "ficou muito ruim, até a da Vercel estava melhor" (it turned out very bad, even Vercel's was better). It became a SaaS template (white cards, medium headings, vanishing brand). Rule for the future web-landing skill: first 3 directions for the first fold only (HTML comps with real copy, desktop+mobile), user chooses, only then the full page.
+18. **When removing a rejected metaphor, put another strong idea in its place** (do not leave a void): giant typography, full color, the product (conversation) as hero.
+19. **page-shot full-page does not capture the final state of animation/absolute positioning** in some cases; add a `--viewport` mode (screenshot of the fold only, after a wait) — used by hand with playwright.
 
-## Melhorias propostas (2026-12-14, depois da landing Bate Nota)
-20. **Skill `web-landing`** (fase 3) com o fluxo que funcionou: 3 direções só da 1ª dobra → protótipo HTML aprovado → port para o framework → uma feature por vez com aprovação visual. Inclui as "Lições de implementação" de web-anti-ai.md.
-21. **`page-record.mjs`**: gravar vídeo de demo da página (CDP screencast em jpeg + ffmpeg, cursor desenhado, roteiro de interações por seletor, resolução retina do usuário). Feito à mão para o sócio; virar script.
-22. **`motion-diag.mjs`**: rolar com a roda e medir opacidade de cada título ao entrar no viewport (pegou o bug "texto aparece e depois anima"). Rodar como gate de motion.
-23. **`lighthouse` no page-shot** (mobile + desktop, resumo de LCP/CLS e elemento LCP).
-24. **Gate de colisão de classes CSS**: listar seletores curtos definidos em mais de um bloco do CSS global.
-25. **Agentes de crítica com papéis fixos** para referências externas (reels, sites): `art-director` (visual) + pesquisador web (evidência), sempre com "o que está certo / errado / já coberto / regra testável". Hoje montado ad hoc.
-26. **Ingestão de reels como script** (`reel-ingest.mjs`: yt-dlp → whisper-cli → frames → contact sheet → entrada no INDEX com slots de crítica).
-27. **Evals do plugin**: casos de regressão (ex.: "landing SaaS genérica" deve ser recusada pelo anti-ai-look; teste de legibilidade da palavra-forma).
+## Proposed improvements (2026-12-14, after the Bate Nota landing)
+20. **`web-landing` skill** (phase 3) with the flow that worked: 3 directions for the 1st fold only → approved HTML prototype → port to the framework → one feature at a time with visual approval. Includes the "Implementation lessons" from web-anti-ai.md.
+21. **`page-record.mjs`**: record a demo video of the page (CDP screencast in jpeg + ffmpeg, drawn cursor, interaction script by selector, the user's retina resolution). Done by hand for the partner; turn it into a script.
+22. **`motion-diag.mjs`**: scroll with the wheel and measure each heading's opacity as it enters the viewport (caught the "text appears and then animates" bug). Run as a motion gate.
+23. **`lighthouse` in page-shot** (mobile + desktop, summary of LCP/CLS and the LCP element).
+24. **CSS class collision gate**: list short selectors defined in more than one block of the global CSS.
+25. **Critique agents with fixed roles** for external references (reels, sites): `art-director` (visual) + web researcher (evidence), always with "what's right / wrong / already covered / testable rule". Today assembled ad hoc.
+26. **Reel ingestion as a script** (`reel-ingest.mjs`: yt-dlp → whisper-cli → frames → contact sheet → INDEX entry with critique slots).
+27. **Plugin evals**: regression cases (e.g. a "generic SaaS landing" must be rejected by anti-ai-look; word-shape legibility test).
 28. ~~**LICENSE**~~: MIT (2026-12-14).

@@ -5,7 +5,7 @@ description: Write production-grade prompts for external image models (ChatGPT/G
 
 # atelie · image-prompts
 
-Read `BRAND.md` and `DESIGN.md` first. Prompts are in **English** (models follow it best); explanation to the user in PT-BR. Save every prompt set to `brand/prompts/<topic>.md`.
+Read `BRAND.md` and `DESIGN.md` first. Prompts are in **English** (models follow it best); explanation to the user in their own language. Save every prompt set to `brand/prompts/<topic>.md`.
 
 ## Choose the model (say why)
 | Need | Best bet |

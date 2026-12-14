@@ -1,88 +1,88 @@
-# Design Harness — proposta de arquitetura (rascunho v0)
+# Design Harness — Proposal (architecture, draft v0)
 
-Objetivo: harness pessoal no Claude Code, especialista em **identidade visual, logos SVG, landing pages/sites e motion**, com gosto de designer e anti "cara de IA". Imagens raster ficam com modelo externo (GPT Image, Ideogram, Nano Banana, Midjourney); o harness **escreve os prompts**.
+Goal: a personal harness in Claude Code, specialized in **visual identity, SVG logos, landing pages/sites and motion**, with a designer's taste and an anti "AI look" stance. Raster images are left to external models (GPT Image, Ideogram, Nano Banana, Midjourney); the harness **writes the prompts**.
 
-## 1. Formato: plugin Claude Code (não skill única, não app)
+## 1. Format: Claude Code plugin (not a single skill, not an app)
 
-| Opção | Pró | Contra | Veredito |
+| Option | Pro | Con | Verdict |
 |---|---|---|---|
-| 1 skill | simples | domínio grande demais → contexto inchado, sem scripts/hooks/papéis | ✗ |
-| conjunto de skills soltas | modular | sem hooks, agentes, versionamento conjunto | ~ |
-| **plugin** (skills + agents + commands + hooks + scripts, repo git próprio, marketplace local) | modular, versionado, hooks automáticos, papéis com modelo certo, instala em qualquer projeto | um pouco mais de estrutura | **✓** |
-| app completo (UI própria) | visual | reimplementa o que o Claude Code já faz | depois, só se faltar algo |
+| 1 skill | simple | domain too large → bloated context, no scripts/hooks/roles | ✗ |
+| set of loose skills | modular | no hooks, agents, or joint versioning | ~ |
+| **plugin** (skills + agents + commands + hooks + scripts, own git repo, local marketplace) | modular, versioned, automatic hooks, roles with the right model, installs in any project | a bit more structure | **✓** |
+| full app (own UI) | visual | reimplements what Claude Code already does | later, only if something is missing |
 
-Saída visual (brandbook, galeria de conceitos) = página HTML / Artifact gerada por projeto, não um app.
+Visual output (brandbook, concept gallery) = an HTML page / Artifact generated per project, not an app.
 
-## 2. Não reinventar — dependências
+## 2. Don't reinvent — dependencies
 
-Instalar/usar como estão:
-- **impeccable** (web/UI: critique, audit, polish, detector de 63 anti-padrões).
-- **apple-design** (Emil Kowalski): sensação de interação.
-- **LottieFiles motion-design-skill** + **remotion-dev/skills**: motion e vídeo.
-- **google design.md**: formato de tokens + `lint` (contraste WCAG).
-- **web-design-guidelines** (já instalada): revisão final.
+Install/use as they are:
+- **impeccable** (web/UI: critique, audit, polish, detector of 63 anti-patterns).
+- **apple-design** (Emil Kowalski): interaction feel.
+- **LottieFiles motion-design-skill** + **remotion-dev/skills**: motion and video.
+- **google design.md**: token format + `lint` (WCAG contrast).
+- **web-design-guidelines** (already installed): final review.
 
-Estudar/vendorizar ideias: **logo-design-skill** (estrutura de referências, scripts de teste e template de brandbook), taste-skill (dials, lista anti-slop), canvas-design (filosofia antes do artefato), reanimate/motionmaxxing (gates por frame-diff).
+Study/vendor ideas from: **logo-design-skill** (reference structure, test scripts and brandbook template), taste-skill (dials, anti-slop list), canvas-design (philosophy before artifact), reanimate/motionmaxxing (frame-diff gates).
 
-Diferencial nosso = o que nenhum cobre junto: **estratégia → semiótica → logo SVG com loop visual → sistema cor/tipo → kit → prompts p/ IA de imagem → site/motion coerentes**, em PT-BR, com seu gosto (refs dos reels).
+Our differentiator = what none of them covers together: **strategy → semiotics → SVG logo with a visual loop → color/type system → kit → image-model prompts → coherent site/motion**, with your taste (references from the reels).
 
-## 3. Camadas
+## 3. Layers
 
 ```
 design-harness/  (plugin)
 ├─ skills/
-│  ├─ brand-strategy/     entrevista, arquétipo, concorrentes, tabela ícone/índice/símbolo → BRAND.md
-│  ├─ logo-svg/           tipo de signo (logotipo/isotipo/imagotipo/isologo), 8-12 conceitos → 3 SVG em grid,
-│  │                      loop render→crítica, testes 16px/mono/negativo, lockups, ajuste óptico
-│  ├─ color-type/         60-30-10, harmonias, fórmula áurea, OKLCH, contraste, pares de fonte → DESIGN.md
-│  ├─ brand-kit/          variantes, favicons, pattern derivado do símbolo, brandbook HTML (estilo "Duo")
-│  ├─ image-prompts/      prompts por modelo (GPT Image, Ideogram, Nano Banana, MJ, Recraft): moodboard,
-│  │                      mockups com "use o logo anexado sem alterar", ilustração, foto de produto
-│  ├─ web-landing/        regras anti-IA, microinterações, peak-end, form por etapas, catálogo de efeitos,
-│  │                      Liquid Glass; delega critique/audit p/ impeccable
-│  └─ motion/             princípios + Remotion (logo reveal, comercial estilo Apple, reels)
-├─ agents/                papéis (modelo conforme seu CLAUDE.md)
-│  ├─ brand-strategist    (sonnet) brief e estratégia
-│  ├─ art-director        (opus/agy) crítico adversarial: olha PNG renderizado, nota e manda refazer
-│  ├─ svg-craftsman       (sonnet) constrói/ajusta SVG
-│  ├─ web-builder         (sonnet) implementa landing
+│  ├─ brand-strategy/     interview, archetype, competitors, icon/index/symbol table → BRAND.md
+│  ├─ logo-svg/           sign type (logotipo/isotipo/imagotipo/isologo), 8-12 concepts → 3 SVGs on a grid,
+│  │                      render→critique loop, 16px/mono/negative tests, lockups, optical adjustment
+│  ├─ color-type/         60-30-10, harmonies, golden ratio, OKLCH, contrast, font pairs → DESIGN.md
+│  ├─ brand-kit/          variants, favicons, pattern derived from the symbol, HTML brandbook ("Duo" style)
+│  ├─ image-prompts/      per-model prompts (GPT Image, Ideogram, Nano Banana, MJ, Recraft): moodboard,
+│  │                      mockups with "use the attached logo unchanged", illustration, product photo
+│  ├─ web-landing/        anti-AI rules, microinteractions, peak-end, stepped forms, effects catalog,
+│  │                      Liquid Glass; delegates critique/audit to impeccable
+│  └─ motion/             principles + Remotion (logo reveal, Apple-style commercial, reels)
+├─ agents/                roles (model per your CLAUDE.md)
+│  ├─ brand-strategist    (sonnet) brief and strategy
+│  ├─ art-director        (opus/agy) adversarial critic: looks at the rendered PNG, scores it and sends it back
+│  ├─ svg-craftsman       (sonnet) builds/adjusts SVG
+│  ├─ web-builder         (sonnet) implements the landing page
 │  └─ motion-director     (sonnet) storyboard + Remotion
 ├─ commands/              /brand-new  /logo  /palette  /kit  /prompts  /landing  /motion  /critique
-├─ hooks/                 PostToolUse em *.svg → render PNG + audit automático; em UI → impeccable detect
-├─ scripts/               svg-render (resvg) · svg-audit · test-sheet (16/32/64, mono, negativo, sobre foto)
-│                         palette (culori: áurea, harmonias, contraste) · text-outline (opentype.js) · kit-export
-└─ references/            reels (já salvos), pesquisa, anti-padrões consolidados, catálogo de efeitos,
-                          galeria de logos bons/ruins, guias por modelo de imagem
+├─ hooks/                 PostToolUse on *.svg → PNG render + automatic audit; on UI → impeccable detect
+├─ scripts/               svg-render (resvg) · svg-audit · test-sheet (16/32/64, mono, negative, on photo)
+│                         palette (culori: golden ratio, harmonies, contrast) · text-outline (opentype.js) · kit-export
+└─ references/            reels (already saved), research, consolidated anti-patterns, effects catalog,
+                          gallery of good/bad logos, per-image-model guides
 ```
 
-Contrato por projeto (todo skill lê primeiro): `BRAND.md` (estratégia, voz, semiótica, decisões) + `DESIGN.md` (tokens no spec Google) + `brand/` (SVGs, PNGs, kit, prompts).
+Per-project contract (every skill reads it first): `BRAND.md` (strategy, voice, semiotics, decisions) + `DESIGN.md` (tokens in the Google spec) + `brand/` (SVGs, PNGs, kit, prompts).
 
-## 4. Fluxo típico (identidade nova)
-1. `/brand-new` → entrevista curta → BRAND.md (+ prompts de moodboard p/ você rodar no GPT/MJ).
-2. Você cola de volta as imagens que gostou (opcional) → viram referência.
-3. `/logo` → 8-12 conceitos em texto (com tabela semiótica) → você escolhe 3 → SVG → loop render/art-director → folha de testes.
-4. `/palette` + tipo → DESIGN.md com contraste validado.
-5. `/kit` → variantes, favicons, pattern, brandbook HTML.
-6. `/prompts mockups` → prompts p/ aplicar logo em copo, cartão, fachada, app…
-7. `/landing` / `/motion` usando o mesmo DESIGN.md.
+## 4. Typical flow (new identity)
+1. `/brand-new` → short interview → BRAND.md (+ moodboard prompts for you to run in GPT/MJ).
+2. You paste back the images you liked (optional) → they become references.
+3. `/logo` → 8-12 concepts in text (with the semiotic table) → you pick 3 → SVG → render/art-director loop → test sheet.
+4. `/palette` + type → DESIGN.md with validated contrast.
+5. `/kit` → variants, favicons, pattern, HTML brandbook.
+6. `/prompts mockups` → prompts to apply the logo on a cup, card, storefront, app…
+7. `/landing` / `/motion` using the same DESIGN.md.
 
-## 5. Fases
-- **MVP (fase 1)**: brand-strategy, logo-svg, color-type, image-prompts + scripts (render/audit/test-sheet/palette) + hook SVG. → já entrega identidade completa.
-- **Fase 2**: brand-kit + brandbook HTML + agente art-director.
-- **Fase 3**: web-landing envolvendo impeccable + catálogo de efeitos.
-- **Fase 4**: motion (Remotion: logo reveal, comercial).
+## 5. Phases
+- **MVP (phase 1)**: brand-strategy, logo-svg, color-type, image-prompts + scripts (render/audit/test-sheet/palette) + SVG hook. → already delivers a complete identity.
+- **Phase 2**: brand-kit + HTML brandbook + art-director agent.
+- **Phase 3**: web-landing wrapping impeccable + effects catalog.
+- **Phase 4**: motion (Remotion: logo reveal, commercial).
 
-## 6. Toolchain local (falta instalar)
-`brew install resvg potrace imagemagick` · `npm i -g svgo` · no plugin: `culori opentype.js @resvg/resvg-js paper` · `pip install fonttools vtracer`.
-Hoje na máquina: node 24, bun, pnpm, python3, ffmpeg — nenhuma ferramenta SVG ainda.
+## 6. Local toolchain (still to install)
+`brew install resvg potrace imagemagick` · `npm i -g svgo` · in the plugin: `culori opentype.js @resvg/resvg-js paper` · `pip install fonttools vtracer`.
+Currently on the machine: node 24, bun, pnpm, python3, ffmpeg — no SVG tools yet.
 
-## 7. Imagens
-Concordo: geração raster fora (melhor qualidade, sem custo de API no harness). O harness gera prompts por modelo + checklist do que conferir na imagem. Opcional depois: Figma MCP (`generate_image`, `generate_vector_illustration`) e Canva MCP (`generate-image`) já conectados nesta sessão — dá p/ testar sem sair do Claude.
+## 7. Images
+Agreed: raster generation stays outside (better quality, no API cost in the harness). The harness generates per-model prompts plus a checklist of what to check in the image. Optional later: the Figma MCP (`generate_image`, `generate_vector_illustration`) and Canva MCP (`generate-image`) already connected in this session — they can be tested without leaving Claude.
 
 ---
-## Decisões (2026-12-12)
-- Formato: **plugin `atelie`** (nome provisório) + marketplace local `atelie-local` neste repo.
-- Instalado (auditado, ver references/research/installed.md): plugin impeccable; skills apple-design, animate, review-animations, improve-animations, emil-design-eng, motion-design, remotion-best-practices; toolchain resvg, svgo, potrace, imagemagick.
-- Não instalado: taste-skill (Stop hook; só ideias). `logo-design` (kaankiziltug) instalado em ~/.claude/skills; `logo-svg` usa ele quando presente.
-- MVP construído: skills studio (roteador), brand-strategy, logo-svg, color-type, image-prompts; agente art-director; scripts node (render, audit, test-sheet, palette, text-outline, font-fetch, kit-export); hook PostToolUse que renderiza+audita todo .svg escrito.
-- Próximo: teste ponta-a-ponta numa marca real; fase 2 (brandbook HTML, pattern), fase 3 web, fase 4 motion.
+## Decisions (2026-12-12)
+- Format: **plugin `atelie`** (provisional name) + local marketplace `atelie-local` in this repo.
+- Installed (audited, see references/research/installed.md): impeccable plugin; skills apple-design, animate, review-animations, improve-animations, emil-design-eng, motion-design, remotion-best-practices; toolchain resvg, svgo, potrace, imagemagick.
+- Not installed: taste-skill (Stop hook; ideas only). `logo-design` (kaankiziltug) installed in ~/.claude/skills; `logo-svg` uses it when present.
+- MVP built: skills studio (router), brand-strategy, logo-svg, color-type, image-prompts; art-director agent; node scripts (render, audit, test-sheet, palette, text-outline, font-fetch, kit-export); PostToolUse hook that renders+audits every .svg written.
+- Next: end-to-end test on a real brand; phase 2 (HTML brandbook, pattern), phase 3 web, phase 4 motion.

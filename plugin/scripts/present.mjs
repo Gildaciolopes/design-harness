@@ -11,7 +11,7 @@ present.mjs <config.json> [--out page.html]
 Builds a self-contained comparison page so a non-designer can pick an option by looking.
 Config JSON:
   { "title": "...", "lead": "...", "ask": "...", "brandName": "Acme" (optional, chat row name),
-    "lang": "pt" | "en" (default pt),
+    "lang": "en" | "pt" (default en),
     "fontFaces": [{ "family": "Space Grotesk", "src": "fonts/sg-700.ttf", "weight": 700 }],
     "brandColor": "#ffc72c", "ink": "#111111", "canvas": "#ffffff",
     "options": [{ "id": "a", "name": "...", "desc": "...", "symbol": "a-symbol.svg",
@@ -65,8 +65,8 @@ cli(HELP, { strings: ['out'], defaults: { out: 'present.html' }, positionals: 1 
   if (!existsSync(cfgPath)) throw new UsageError(`config not found: ${cfgPath}`);
   let cfg;
   try { cfg = JSON.parse(readFileSync(cfgPath, 'utf8')); } catch (e) { throw new UsageError(`bad JSON in ${cfgPath}: ${e.message}`); }
-  const L = T[cfg.lang ?? 'pt'];
-  if (!L) throw new UsageError('lang must be pt or en');
+  const L = T[cfg.lang ?? 'en'];
+  if (!L) throw new UsageError('lang must be en or pt');
   for (const k of ['brandColor', 'ink', 'canvas']) if (!HEX.test(cfg[k] ?? '')) throw new UsageError(`config.${k} must be a #hex color`);
   if (!Array.isArray(cfg.options) || !cfg.options.length) throw new UsageError('config.options must be a non-empty array');
   const { brandColor: brand, ink, canvas } = cfg;

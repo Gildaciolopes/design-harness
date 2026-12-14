@@ -1,39 +1,39 @@
-# BRAND — <Nome>
+# BRAND — <Name>
 
-> Atualizado: <data> · Status: brief | conceitos | sistema | kit
+> Updated: <date> · Status: brief | concepts | system | kit
 
-## Essência
-- **Uma frase:** <o que faz, para quem>
-- **Posicionamento:** Para <público>, <marca> é <quadro de referência> que <benefício> porque <prova>.
-- **Arquétipo:** <primário> + <secundário> — <por quê>
-- **É:** <3–5 adjetivos> · **Nunca é:** <2 adjetivos>
+## Essence
+- **One sentence:** <what it does, for whom>
+- **Positioning:** For <audience>, <brand> is <frame of reference> that <benefit> because <proof>.
+- **Archetype:** <primary> + <secondary> — <why>
+- **Is:** <3–5 adjectives> · **Never is:** <2 adjectives>
 
-## Contexto
-- Onde vive primeiro: <app icon / site / fachada / embalagem / jogo>
-- Concorrentes/alternativas: <lista curta>
-- Clichês da categoria (evitar ou reinventar): <lista>
-- Restrições: <cores, legado, prazos>
+## Context
+- Where it lives first: <app icon / site / storefront / packaging / game>
+- Competitors/alternatives: <short list>
+- Category clichés (avoid or reinvent): <list>
+- Constraints: <colors, legacy, deadlines>
 
-## Ideia
-- Mapa de palavras (interseções): <…>
-- Semente de história: <origem humana e específica>
+## Idea
+- Word map (intersections): <…>
+- Story seed: <human, specific origin>
 
-| Ideia | Ícone | Índice | Símbolo |
+| Idea | Icon | Index | Symbol |
 |---|---|---|---|
 | <A> | | | |
 | <B> | | | |
 
-- **Tipo de signo:** logotipo | isotipo | imagotipo | isologo — <motivo>
-- **Direção escolhida:** <uma frase> (preencher após conceitos)
+- **Sign type:** logotipo | isotipo | imagotipo | isologo — <reason>
+- **Chosen direction:** <one sentence> (fill in after concepts)
 
-## Voz
-- Faz: <3> · Não faz: <3>
-- Exemplo: "<frase>"
+## Voice
+- Does: <3> · Doesn't: <3>
+- Example: "<sentence>"
 
-## Sistema (resumo; detalhes em DESIGN.md)
-- Cor principal / destaque / regra 60-30-10: <…>
-- Tipografia: <família display> + <família texto>
-- Forma/linguagem gráfica: <cantos, ângulos, pattern derivado do símbolo>
+## System (summary; details in DESIGN.md)
+- Main color / accent / 60-30-10 rule: <…>
+- Typography: <display family> + <text family>
+- Shape/graphic language: <corners, angles, pattern derived from the symbol>
 
-## Decisões (log)
-- <data> — <decisão> — <motivo>
+## Decisions (log)
+- <date> — <decision> — <reason>

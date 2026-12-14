@@ -13,9 +13,9 @@ If the `logo-design` skill (kaankiziltug) is installed, use its references and s
 Read `BRAND.md` (stop if missing), `brand/refs/*` images, and `../studio/references/anti-ai-look.md`.
 
 ## Stage 1 — Diverge (text only, cheap)
-Write **8–12 one-sentence concepts**, each tagged with: route (ícone/índice/símbolo), sign type (logotipo/isotipo/imagotipo/isologo), technique (negative space, letterform, monoline, modular grid, cut/split, overlap, custom lettering, stencil, ligature, trace of a real object…). Rules:
+Write **8–12 one-sentence concepts**, each tagged with: route (icon/index/symbol), sign type (logotipo/isotipo/imagotipo/isologo), technique (negative space, letterform, monoline, modular grid, cut/split, overlap, custom lettering, stencil, ligature, trace of a real object…). Rules:
 - At least 3 different sign types or techniques across the list.
-- Kill anything a competitor could also say; kill clip-art literalism (dente p/ dentista, hambúrguer p/ hamburgueria) unless the twist is the point.
+- Kill anything a competitor could also say; kill clip-art literalism (tooth for a dentist, burger for a burger shop) unless the twist is the point.
 - Mark 3 as recommended (strongest and most different) with one honest risk each.
 - Kill any concept whose meaning needs more than one plain sentence, or that depends on a metaphor the user hasn't approved (see brand-strategy §1b).
 **Checkpoint:** keep the text list for yourself. Quickly build the 4–6 strongest as rough SVGs and show them with `present.mjs` (big, WhatsApp avatar, small sizes, header, dark, brand color). Recommend one, ask for a number, wait. Non-designers choose by seeing, not by reading.
@@ -57,7 +57,7 @@ Show the 3 sheets (greyscale first — color triggers taste debates), one line i
 3. Color via `color-type` skill (logo uses ≤ 2 colors).
 4. `node <scripts>/kit-export.mjs brand/logo/final-symbol.svg --name <brand> --out brand/kit`
 5. Pattern derived from the symbol (repeat, crop, scale) and brandbook page (see `color-type` + `templates/`).
-6. Update BRAND.md decisions log and "Direção escolhida".
+6. Update BRAND.md decisions log and "Chosen direction".
 
 ## Honesty
 - Can't guarantee trademark clearance; recommend INPI/WIPO search + reverse image search.

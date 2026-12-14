@@ -1,10 +1,10 @@
-# Anti "cara de IA" — lista consolidada
+# Anti "AI look" — consolidated list
 
 Check before presenting any visual. A hit is not automatically wrong, but needs a reason written in BRAND.md.
 
 ## Brand / logo
 - Badge/mascot emblem with detailed illustration, gradients, glow, ribbons (the "Aurora Phoenix / Olive Oil / Gaming" look).
-- Literal icon of the product (tooth for dentist, burger for burger shop, bolt for fintech, leaf for eco, brain for AI). Wollner: "não use um parafuso no seu logo".
+- Literal icon of the product (tooth for dentist, burger for burger shop, bolt for fintech, leaf for eco, brain for AI). Wollner: "não use um parafuso no seu logo" (don't use a screw in your logo).
 - Generic swoosh, globe, abstract "connected dots", lightbulb, rocket, infinity loop.
 - Gradient as the identity (purple→blue, pink→orange). Mark must work in one flat color.
 - Stock geometric sans wordmark with zero customization next to a generic symbol.
@@ -23,7 +23,7 @@ Check before presenting any visual. A hit is not automatically wrong, but needs 
 
 ## Web / UI
 - Purple gradients, glowing buttons, colored stripe on card side, full-pill buttons everywhere.
-- Fake reviews/testimonials, generic hero copy ("Transforme seu negócio com IA").
+- Fake reviews/testimonials, generic hero copy ("Transforme seu negócio com IA", i.e. "Transform your business with AI").
 - AI images that look AI; emoji icons.
 - GSAP ScrollTrigger on every section; animation on frequently used actions.
 - Glass on everything (Apple uses glass only on floating chrome: bars, buttons, menus; never content, never glass on glass).
@@ -35,8 +35,8 @@ Check before presenting any visual. A hit is not automatically wrong, but needs 
 - Plastic skin, symmetrical stock people, floating devices, purple-teal lighting.
 - Generated text inside images (put text in layout, not in the image) unless model is Ideogram/GPT Image and text is exact and quoted.
 
-## Reels não são prova (2026-12-14)
-- O exemplo "pro" de um reel não prova nada: passe pelo teste de 16 px / mono / sem legenda antes de adotar (a baleia "pro designer" perdeu para a versão "ChatGPT").
-- Palavra gigante atrás de produto recortado é clichê de Dribbble 2025–26: precisa de um motivo.
-- Montar a interface com "Linear + Stripe + Apple" é o template SaaS de 2024: referência é princípio, não pele.
-- Reel que termina em "comenta X / link na bio" é funil de venda: desconte o viés.
+## Reels are not proof (2026-12-14)
+- A reel's "pro" example proves nothing: run it through the 16 px / mono / no-caption test before adopting it (the "pro designer" whale lost to the "ChatGPT" version).
+- A giant word behind a cut-out product is a 2025–26 Dribbble cliché: it needs a reason.
+- Assembling the interface from "Linear + Stripe + Apple" is the 2024 SaaS template: a reference is a principle, not a skin.
+- A reel that ends in "comment X / link in bio" is a sales funnel: discount the bias.

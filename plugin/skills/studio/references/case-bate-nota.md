@@ -1,26 +1,26 @@
-# Caso: Bate Nota (ex-Fox), 2026-12-12
+# Case: Bate Nota (formerly Fox), 2026-12-12
 
-Rebranding de um SaaS que lê a foto da nota de compra pelo WhatsApp para redes de restaurante. Arquivos: `sushifan-platform/docs/brand/bate-nota/` (BRAND.md com o log de decisões, logo/v1…v5, final, kit, DESIGN.md, brandbook.html).
+Rebranding of a SaaS that reads the photo of a purchase receipt over WhatsApp for restaurant chains. Files: `sushifan-platform/docs/brand/bate-nota/` (BRAND.md with the decision log, logo/v1…v5, final, kit, DESIGN.md, brandbook.html).
 
-## Rodadas
-1. **v1** — 10 conceitos em texto; 3 construídos (B partido, plaqueta "=", nome com corte split-flap). Art-director: KILL na plaqueta ("=" amarelo colide com Human Rights Campaign; parece pílula/sanduíche), ITERATE nos outros.
-2. **v2** — corte mais largo, B mais "B", avatar em círculo, lockup com a linha de corte contínua. Usuário: "não entendi o 2" → a pergunta em texto não funcionou; página HTML aberta no notebook funcionou.
-3. **v3** — 4 refinamentos lado a lado (clack, dobradiça, plaqueta, painel arredondado). Usuário escolheu **D (arredondado)**.
-4. Usuário questionou o corte no nome: "não faz sentido". Causa: a metáfora do painel de aeroporto veio de uma landing que ele **rejeitou**. Ficou o símbolo D (ele gostou da forma), saiu o corte.
-5. **v4** — nome sem corte em 6 fontes, ao lado do B. Escolheu Rubik "Bate Nota".
-6. **v5** — ideia do usuário: **o símbolo no lugar do B do nome**. Escolheu o B maior (1,3× a altura das maiúsculas). Aprovado.
+## Rounds
+1. **v1** — 10 concepts in text; 3 built (split B, "=" plate, name with a split-flap cut). Art-director: KILL on the plate (yellow "=" collides with Human Rights Campaign; looks like a pill/sandwich), ITERATE on the others.
+2. **v2** — wider cut, a more "B" B, avatar in a circle, lockup with a continuous cut line. User: "não entendi o 2" (I didn't understand 2) → the text question did not work; an HTML page opened on the laptop did.
+3. **v3** — 4 refinements side by side (clack, hinge, plate, rounded panel). User chose **D (rounded)**.
+4. User questioned the cut in the name: "não faz sentido" (it makes no sense). Cause: the airport-board metaphor came from a landing page he **rejected**. Symbol D stayed (he liked the shape), the cut went.
+5. **v4** — name without a cut in 6 fonts, next to the B. Chose Rubik "Bate Nota".
+6. **v5** — user's idea: **the symbol in place of the B in the name**. Chose the larger B (1.3× the cap height). Approved.
 
-## O que funcionou
-- Art-director (reviewer sonnet) com folhas de teste renderizadas: críticas concretas em unidades, KILL justificado com referência real.
-- Comparação visual em contexto (avatar do WhatsApp, cabeçalho, escuro, amarelo) com pergunta "qual número?".
-- Avatar como ponto de contato nº 1 (produto vive no WhatsApp).
-- `DESIGN.md` no formato Google + lint 0 erros; amarelo separado de cor de status.
+## What worked
+- Art-director (sonnet reviewer) with rendered test sheets: concrete critique in units, KILL justified with a real reference.
+- Visual comparison in context (WhatsApp avatar, header, dark, yellow) with the question "which number?".
+- Avatar as touchpoint #1 (the product lives on WhatsApp).
+- `DESIGN.md` in Google format + lint with 0 errors; yellow kept separate from status colors.
 
-## O que custou rodadas
-- Herdar metáfora de material não aprovado (split-flap da landing rejeitada).
-- Checkpoint em texto/jargão ("imagotipo", "aprova a direção?") para leigo.
-- Folha de teste sem linha de avatar; palette alocando 30 % para a cor da marca numa marca "tinta + sinal".
-- Booleanas em contornos de fonte (riscos/buracos) — usar lockup em camadas.
+## What cost rounds
+- Inheriting a metaphor from unapproved material (split-flap from the rejected landing).
+- Text checkpoint/jargon ("imagotipo", "approve the direction?") for a layperson.
+- Test sheet without an avatar row; palette allocating 30% to the brand color on an "ink + signal" brand.
+- Booleans on font outlines (streaks/holes) — use a layered lockup.
 
-## Gosto do usuário (sinais)
-Formas arredondadas e amigáveis; dislike de metáforas que precisam de explicação; aprova quando vê no contexto real.
+## User taste (signals)
+Rounded, friendly shapes; dislikes metaphors that need explaining; approves when he sees it in real context.

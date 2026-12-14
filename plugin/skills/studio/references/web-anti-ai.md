@@ -3,7 +3,7 @@
 Apply on top of `impeccable` and `apple-design`. Tokens come from DESIGN.md.
 
 ## Micro-interactions (10)
-1. Confirm with a pulse on the button, not only a text swap to "salvo".
+1. Confirm with a pulse on the button, not only a text swap to "saved".
 2. Card expands in place (shared element) instead of cutting to a new screen.
 3. Icon swap with a quick blur/scale crossfade (no hard cut = no "bug" feel).
 4. Overscroll is elastic (rubber band), never a dead stop.
@@ -27,34 +27,34 @@ Liquid cursor reveal (two images, cursor = liquid mask) · 3D page flythrough on
 
 ## Copy
 - Specific > generic. Say what the product does for whom, with a number if true.
-- No em dashes, no emoji bullets, no "Transforme / Revolucione / Potencialize".
+- No em dashes, no emoji bullets, no "Transforme / Revolucione / Potencialize" (Transform / Revolutionize / Supercharge) style verbs.
 
-## Hierarchy squint test (reel hierarquia-1-2-resto, criticado)
-Reel: "1 protagonista, 2 de apoio, o resto quieto, mudando só tamanho e força da cor". A divisão em níveis vale; "só tamanho e cor" é estreito demais (peso, posição, espaço em branco e agrupamento também contam; NN/g).
-- Desfoque o screenshot em 8–10 px: exatamente 1 elemento salta; no máximo mais 2 se notam.
-- No máximo 3 passos de tipo + 1 de legenda, razão ≥ 1.25 entre passos.
-- "Quieto" nunca é ilegível: texto ≥ 4.5:1 de contraste e ≥ 14 px na web. Força de cor = valor/contraste, não só matiz.
-- O CTA principal fica entre os 2 primeiros em contraste; não deixe o CTA e o título empatarem.
-- Vale para superfícies de marketing. Em telas densas (dashboard, tabela) a hierarquia é por agrupamento e padrão, não por contagem.
+## Hierarchy squint test (reel hierarquia-1-2-resto, critiqued)
+Reel: "1 protagonist, 2 supporting, the rest quiet, changing only size and color strength". The level split holds; "only size and color" is too narrow (weight, position, whitespace and grouping count too; NN/g).
+- Blur the screenshot by 8–10 px: exactly 1 element jumps out; at most 2 more are noticed.
+- At most 3 type steps + 1 caption, ratio ≥ 1.25 between steps.
+- "Quiet" is never illegible: text ≥ 4.5:1 contrast and ≥ 14 px on the web. Color strength = value/contrast, not just hue.
+- The main CTA is among the top 2 in contrast; don't let the CTA and the headline tie.
+- Applies to marketing surfaces. On dense screens (dashboard, table) hierarchy comes from grouping and pattern, not from counting.
 
-## Depth without 3D: produto na frente do nome gigante (reel profundidade-sem-3d, criticado)
-Oclusão é pista de profundidade real e barata. Mas é clichê de Dribbble 2025–26 ("text behind image") e depende de foto boa.
-- Use só com um objeto-herói real e recorte limpo (sem halo; com sombra de contato). No máximo 1 por site. Não serve para SaaS/serviço sem objeto.
-- Cubra a metade de BAIXO das letras, não a de cima (a metade de cima carrega mais da identidade da palavra). "2/3 legível" é heurística sem estudo: teste lendo a palavra a 1x e a 375 px de largura.
-- O nome é texto HTML de verdade (não assado na imagem), decorativo (`aria-hidden`) com um `h1` real em outro lugar; parte visível ≥ 3:1.
-- Orçamento do herói: AVIF/WebP ≤ ~150 KB no celular, `width`/`height`, preload/`fetchpriority=high`; LCP < 2.5 s em rodada com throttling. No celular, refaça a composição (empilhe ou reduza o nome).
+## Depth without 3D: product in front of the giant name (reel profundidade-sem-3d, critiqued)
+Occlusion is a real and cheap depth cue. But it is a 2025–26 Dribbble cliché ("text behind image") and depends on a good photo.
+- Use only with a real hero object and a clean cut-out (no halo; with contact shadow). At most 1 per site. Not suitable for SaaS/services without an object.
+- Cover the BOTTOM half of the letters, not the top (the top half carries more of the word's identity). "2/3 legible" is a heuristic without a study: test by reading the word at 1x and at 375 px width.
+- The name is real HTML text (not baked into the image), decorative (`aria-hidden`) with a real `h1` elsewhere; visible part ≥ 3:1.
+- Hero budget: AVIF/WebP ≤ ~150 KB on mobile, `width`/`height`, preload/`fetchpriority=high`; LCP < 2.5 s in a throttled run. On mobile, redo the composition (stack or shrink the name).
 
-## Escolher referências (reel 10-marcas-para-copiar, criticado)
-Reel: "motion = Apple, onboarding = Duolingo, UI = Linear, tipo = Pentagram, minimalismo = Muji, busca = Airbnb, direção de arte = Aesop, dashboard = Notion, landing = Stripe, micro-interação = Framer". Referência concreta > "deixa moderno", mas copiar a mesma lista que todo mundo salvou gera a mesmice que se quer evitar ("Linear look" já é lido como genérico).
-- No máximo 1 referência principal + 2 de apoio por projeto, escolhidas pelo BRAND.md (público, arquétipo), não por popularidade. Anote no BRAND.md.
-- Para cada uma, escreva o PRINCÍPIO extraído ("Aesop: foto quente, texto longo, paleta contida"), não a superfície. Pentagram é estúdio, não estilo: cite a peça.
-- Não misture estéticas em conflito (Muji mínimo + gradiente Stripe).
-- Teste: o resultado não pode ser reconhecido como a referência à primeira vista.
-- Não use a lista de 10 marcas como padrão.
+## Choosing references (reel 10-marcas-para-copiar, critiqued)
+Reel: "motion = Apple, onboarding = Duolingo, UI = Linear, type = Pentagram, minimalism = Muji, search = Airbnb, art direction = Aesop, dashboard = Notion, landing = Stripe, micro-interaction = Framer". A concrete reference > "make it modern", but copying the same list everyone saved breeds the sameness you want to avoid (the "Linear look" is already read as generic).
+- At most 1 main reference + 2 supporting per project, chosen from BRAND.md (audience, archetype), not by popularity. Note them in BRAND.md.
+- For each one, write the PRINCIPLE extracted ("Aesop: warm photo, long text, restrained palette"), not the surface. Pentagram is a studio, not a style: cite the piece.
+- Don't mix conflicting aesthetics (minimal Muji + Stripe gradient).
+- Test: the result must not be recognizable as the reference at first glance.
+- Don't use the list of 10 brands as a default.
 
-## Lições de implementação (landing Bate Nota, 2026-12)
-- Revelação no scroll: o estado escondido é aplicado ANTES de o elemento entrar na tela (`gsap.set` no split), senão o usuário vê o texto e depois ele "pisca" animando. Título já visível no carregamento não anima. Nunca re-animar em resize.
-- Durações de entrada no scroll ≥ 1 s com ease-out suave; 0.5–0.7 s lê como "piscando". Lenis (lerp ~0.085) ligado ao ticker do GSAP deixa as cenas sem tranco.
-- CSS global de página única: prefixe classes por componente (`zp-`, `zs-`, `ok-`); colisões de nomes curtos (`.tl`, `.in`, `.who`) quebraram 4 vezes.
-- Interações de mouse (magnético, tilt 3D) só em `(hover:hover) and (pointer:fine)` e só depois de a entrada CSS terminar (conflito de `transform`).
-- Sem JS e com `prefers-reduced-motion`: todo conteúdo visível e valores finais.
+## Implementation lessons (Bate Nota landing, 2026-12)
+- Scroll reveal: the hidden state is applied BEFORE the element enters the screen (`gsap.set` in the split), otherwise the user sees the text and then it "flickers" while animating. A headline already visible on load does not animate. Never re-animate on resize.
+- Scroll-entry durations ≥ 1 s with a soft ease-out; 0.5–0.7 s reads as "flickering". Lenis (lerp ~0.085) tied to the GSAP ticker keeps scenes jerk-free.
+- Global CSS of a single page: prefix classes per component (`zp-`, `zs-`, `ok-`); collisions of short names (`.tl`, `.in`, `.who`) broke things 4 times.
+- Mouse interactions (magnetic, 3D tilt) only under `(hover:hover) and (pointer:fine)` and only after the CSS entry finishes (`transform` conflict).
+- Without JS and under `prefers-reduced-motion`: all content visible and final values.
