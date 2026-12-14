@@ -36,6 +36,11 @@ Example: `node font-fetch.mjs "Space Grotesk" --weight 700` -> `brand/fonts/spac
 `node kit-export.mjs <logo.svg> [--out brand/kit] [--name brand]`
 Example: `node kit-export.mjs logo.svg --name acme` -> min/mono SVGs, `png/` (512, 1024), `favicon-acme/` (ico, apple-touch, icon-192/512 only; intermediates removed, so several `--name` runs share one `--out`). Container files (see svg-audit) skip the mono-black/white variants.
 
+## css-collide.mjs
+`node css-collide.mjs <file.css...> [--max-len 3] [--allow a,b] [--json]`
+Finds class names styled at top level (no ancestor or compound context) in several distant rules of one stylesheet, where later rules silently override earlier ones (e.g. `.tl` for a camera corner and later for a success list). Hand-written tokenizer: strips comments/strings, descends `@media`/`@supports`/`@layer`, skips `@keyframes`/`@font-face`. FAIL = same class (+ pseudo, + @media) top-level in 2+ non-adjacent rules more than 40 lines apart with the same property set to different values. WARN = short (<= `--max-len`) or generic name (in, on, tl, who, wa, ok, new, item, card, box, title, text, wrap) top-level in 2+ separate sections. Compound-only uses (`.pill.open`) and descendant uses (`.hero .who`) count as context, so they are fine. Output is grouped by class with lines, contexts, conflicting props and a one-line prefix suggestion. Exit 1 if any FAIL.
+Example: `node css-collide.mjs fixtures/css-collide-bad.css` -> FAIL `.tl` (L3 vs L44: position, top, left, width); `fixtures/css-collide-good.css` -> OK.
+
 ## hooks/svg-postwrite.mjs
 PostToolUse hook (stdin = hook JSON). Audits + renders (512, 32) any written `.svg` into `_render/` and returns `additionalContext` (container files get a note instead of margin WARNs). Never fails the tool.
 Example: `echo '{"tool_input":{"file_path":"/abs/logo.svg"}}' | node hooks/svg-postwrite.mjs`

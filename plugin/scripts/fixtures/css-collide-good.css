@@ -1,0 +1,40 @@
+/* camera corner marker */
+.cam { position: relative; width: 100%; aspect-ratio: 4 / 3; }
+.cam-corner-tl {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 24px;
+  height: 24px;
+  border-top: 2px solid #fff;
+  border-left: 2px solid #fff;
+}
+.pill { padding: 4px 10px; }
+.pill.on { background: #111; }
+.pill.open { background: #222; }
+
+@keyframes pulse { from { opacity: 0 } to { opacity: 1 } }
+
+.hero { padding: 80px 0; }
+.hero h1 { font-size: 48px; }
+.nav { display: flex; gap: 12px; }
+.nav a { color: #fff; }
+.footer { padding: 40px 0; }
+.grid { display: grid; gap: 16px; }
+.price { font-weight: 700; }
+.faq { margin: 32px 0; }
+.cta { background: #e33; color: #fff; }
+.cta:hover { background: #c22; }
+.badge { font-size: 12px; }
+.badge.on { color: lime; }
+.logo { height: 32px; }
+@media (max-width: 600px) { .hero { padding: 40px 0; } }
+
+/* success list */
+.success-list {
+  position: static;
+  display: flex;
+  list-style: none;
+}
+.success-list li { padding: 4px 0; }
+.success-list .tl { color: green; }
