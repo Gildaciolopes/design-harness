@@ -23,13 +23,15 @@ Start with the `atelie:studio` skill ("I want a visual identity for X"). It read
 
 For a site, `atelie:web-landing` takes an approved brand through 3 first-fold directions, an approved prototype, the port to your framework and the QA gates (`page-shot --lighthouse`, `motion-diag`, `css-collide`, `page-record` for a demo video).
 
+For an app, `atelie:app-ui` detects the stack (SwiftUI, UIKit, Compose, React Native/Expo, Flutter), writes DESIGN.md tokens as platform theme code, gets one key screen approved out of 3 directions, then builds the flow with platform conventions and app QA gates (simulator screenshots, largest text size, dark mode, screen reader labels).
+
 External references (Instagram reels, sites, tips) are never taken as truth: `reel-ingest` pulls the material, then `reference-critic` and `design-researcher` critique it in parallel before any rule enters the harness (`plugin/skills/studio/references/critique-references.md`).
 
 Skill triggers also match Portuguese phrases (for example "identidade visual", "nova marca").
 
 ## Structure
 
-- `plugin/skills/` — studio, brand-strategy, logo-svg, color-type, image-prompts, web-landing
+- `plugin/skills/` — studio, brand-strategy, logo-svg, color-type, image-prompts, web-landing, app-ui
 - `plugin/agents/` — `art-director` (adversarial critic of rendered PNGs), `reference-critic` (critique of external reels/sites/tips) and `design-researcher` (web evidence check for claims)
 - `plugin/hooks/` — renders and audits every `.svg` written
 - `plugin/scripts/` — see `plugin/scripts/README.md`
@@ -40,7 +42,7 @@ Third-party skills used alongside (installed separately): impeccable, logo-desig
 
 ## Evals
 
-`plugin/evals/` holds regression cases for real lessons (generic SaaS landing, word-as-shape logo, reel-as-truth, landing without approved direction, scroll-reveal flash, logo without brief). Each case is `prompt.md` plus `graders/*.md` (LLM pass/fail criteria, regex checks, and a skill-fired indicator). They run with the official command, from the plugin directory (costs real model calls):
+`plugin/evals/` holds regression cases for real lessons (generic SaaS landing, app screen without platform, word-as-shape logo, reel-as-truth, landing without approved direction, scroll-reveal flash, logo without brief). Each case is `prompt.md` plus `graders/*.md` (LLM pass/fail criteria, regex checks, and a skill-fired indicator). They run with the official command, from the plugin directory (costs real model calls):
 
 ```bash
 cd plugin

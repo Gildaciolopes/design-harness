@@ -39,7 +39,7 @@ If `BRAND.md` is missing, nothing visual starts: run `brand-strategy` first. A l
 | mockups, moodboards, illustrations, product photos, anything raster | `image-prompts` (atelie writes prompts; the user runs them in an external model) |
 | kit, favicons, brandbook | `logo-svg` (§ kit) + `scripts/kit-export.mjs` |
 | landing page / site UI / hero / section | `web-landing` (3 first-fold directions, prototype, port); uses installed `impeccable` + `apple-design` with this DESIGN.md and `references/web-anti-ai.md` |
-| app UI (iOS, Android, React Native, Flutter): screens, components, tokens | `color-type` tokens (incl. `references/nested-radii.md`) + installed `apple-design`, with this DESIGN.md; the anti-AI-look list still applies |
+| app UI (iOS, Android, React Native, Flutter): screens, flows, app theme, app icon | `app-ui` (uses `color-type` tokens and `../color-type/references/nested-radii.md`) |
 | motion, logo reveal, video | `motion-design` (LottieFiles) + `remotion-best-practices` with this DESIGN.md |
 | critique a reel / site / external tip | agents `reference-critic` + `design-researcher` in parallel (`references/critique-references.md`) |
 
