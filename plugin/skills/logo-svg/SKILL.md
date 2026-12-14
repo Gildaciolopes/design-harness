@@ -11,6 +11,7 @@ If the `logo-design` skill (kaankiziltug) is installed, use its references and s
 
 ## Stage 0 — Load context
 Read `BRAND.md` (stop if missing), `brand/refs/*` images, and `../studio/references/anti-ai-look.md`.
+If the user asks for a technique seen in a reel or "pro designer" post (e.g. the brand word warped into the mascot's silhouette), read `references/lessons-from-reels.md` first and say its verdict up front, before asking for the brief: a whole-word envelope warp usually fails the caption-free 16/32 px mono legibility test, reads as the animal before the word and is a literal sign. Offer it only as a tested option (1–2 letters, drawn paths, constant stroke) next to stronger routes, never as the lead concept by default.
 
 ## Stage 1 — Diverge (text only, cheap)
 Write **8–12 one-sentence concepts**, each tagged with: route (icon/index/symbol), sign type (logotipo/isotipo/imagotipo/isologo), technique (negative space, letterform, monoline, modular grid, cut/split, overlap, custom lettering, stencil, ligature, trace of a real object…). Rules:
