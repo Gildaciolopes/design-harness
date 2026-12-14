@@ -25,7 +25,7 @@ Skill triggers also match Portuguese phrases (for example "identidade visual", "
 
 ## Structure
 
-- `plugin/skills/` — studio, brand-strategy, logo-svg, color-type, image-prompts
+- `plugin/skills/` — studio, brand-strategy, logo-svg, color-type, image-prompts, web-landing
 - `plugin/agents/art-director.md` — adversarial critic that judges rendered PNGs
 - `plugin/hooks/` — renders and audits every `.svg` written
 - `plugin/scripts/` — see `plugin/scripts/README.md`
