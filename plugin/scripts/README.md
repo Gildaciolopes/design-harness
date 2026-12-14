@@ -32,6 +32,11 @@ Example: `node text-outline.mjs --font brand/fonts/inter-700-normal.ttf --text a
 `node font-fetch.mjs <family> [--weight 400] [--style normal] [--out dir]`
 Example: `node font-fetch.mjs "Space Grotesk" --weight 700` -> `brand/fonts/space-grotesk-700-normal.ttf` (prints license)
 
+## motion-diag.mjs
+`node motion-diag.mjs <url|file.html> [--sel "h1,h2,.reveal"] [--size 1440x900] [--step 80] [--gap 50] [--json] [--mobile]`
+Catches scroll reveals whose hidden state is applied too late ("text is visible, then animates in") and blink/pop reveals. Loads the page (2500 ms), skips elements already in the first viewport, then scrolls with real mouse wheel events (`--step` px every `--gap` ms, so Lenis/ScrollTrigger react) and samples each matched element's effective opacity (ancestor product, split-text line children included) and position from viewport entry for ~3 s. FAIL `visible-then-animate` (entry opacity >= 0.6 then drops < 0.5 or moves > 8 px; pinned/sticky elements ignored), FAIL `never-visible` (< 0.5 opacity 3 s after entry), WARN `pop` (entry < 0.2 and full in < 250 ms). A second pass with `prefers-reduced-motion: reduce` FAILs any matched element still < 0.99 opacity ("hidden under reduced motion"). `--mobile` also runs 390x844. Uses installed Google Chrome (`channel: 'chrome'`), never downloads a browser. Exit 0 ok / 1 FAIL or usage / 2 crash.
+Example: `node motion-diag.mjs fixtures/motion-bad.html` (FAIL) vs `fixtures/motion-good.html` (PASS).
+
 ## kit-export.mjs
 `node kit-export.mjs <logo.svg> [--out brand/kit] [--name brand]`
 Example: `node kit-export.mjs logo.svg --name acme` -> min/mono SVGs, `png/` (512, 1024), `favicon-acme/` (ico, apple-touch, icon-192/512 only; intermediates removed, so several `--name` runs share one `--out`). Container files (see svg-audit) skip the mono-black/white variants.

@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>motion-good</title>
+<style>body{margin:0;font:32px sans-serif}section{height:700px;padding:40px}
+h2{opacity:0;transform:translateY(24px);transition:opacity .9s,transform .9s}
+h2.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){h2{opacity:1;transform:none;transition:none}}</style>
+<section><h1>Top heading</h1></section>
+<section><h2>Hidden up front</h2></section>
+<section><h2>Second heading</h2></section>
+<section><h2>Third heading</h2></section>
+<section style="height:900px"></section>
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{rootMargin:'0px 0px -5% 0px'});
+document.querySelectorAll('h2').forEach(h=>io.observe(h));
+</script>

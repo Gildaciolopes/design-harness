@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>motion-bad</title>
+<style>body{margin:0;font:32px sans-serif}section{height:700px;padding:40px}
+h2{transition:opacity .8s,transform .8s}
+h2.late{opacity:0;transform:translateY(40px)} h2.late.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){h2.late{opacity:0}}</style>
+<section><h1>Top heading</h1></section>
+<section><h2>Visible first, animates later</h2></section>
+<section><h2>Another late heading</h2></section>
+<section><h2>Third late heading</h2></section>
+<section style="height:900px"></section>
+<script>
+// BUG: the hidden state is applied only when the element is already well inside the viewport.
+const hs=[...document.querySelectorAll('h2')];
+function tick(){hs.forEach(h=>{const r=h.getBoundingClientRect();
+ if(!h.dataset.s&&r.top<innerHeight*0.75){h.dataset.s=1;h.classList.add('late');
+  setTimeout(()=>h.classList.add('in'),1200);}});}
+addEventListener('scroll',tick);
+</script>
