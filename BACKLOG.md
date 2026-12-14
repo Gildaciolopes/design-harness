@@ -26,3 +26,8 @@ Status v0.2.0 (2026-12-12): itens 1–16 resolvidos (scripts svg-bool, lockup, p
 - Fase 3: skill web-landing (sobre impeccable) — primeiro uso: landing do Bate Nota.
 - Fase 4: motion (logo reveal com Remotion).
 - detectContainer só olha o 1º elemento pintado (avatar desenhado com <path> só é detectado pelo nome).
+
+## Achados da landing Bate Nota (2026-12-12)
+17. **Landing construída inteira sem aprovar direção** → usuário: "ficou muito ruim, até a da Vercel estava melhor". Virou template SaaS (cartões brancos, títulos médios, marca sumida). Regra para a futura skill web-landing: primeiro 3 direções só da primeira dobra (comps HTML com copy real, desktop+mobile), usuário escolhe, só então a página inteira.
+18. **Ao remover uma metáfora rejeitada, pôr outra ideia forte no lugar** (não deixar vazio): tipografia gigante, cor cheia, o produto (conversa) como herói.
+19. **page-shot full-page não captura estado final de animação/posicionamento absoluto** em alguns casos; adicionar modo `--viewport` (screenshot só da dobra, após espera) — usado à mão com playwright.
