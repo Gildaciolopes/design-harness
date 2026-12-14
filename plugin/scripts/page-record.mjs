@@ -58,14 +58,14 @@ const moveTo = (page, x, y) => page.mouse.move(x, y, { steps: 30 });
 
 async function box(page, sel) {
   const loc = page.locator(sel).first();
-  await loc.scrollIntoViewIfNeeded();
+  try { await loc.scrollIntoViewIfNeeded({ timeout: 5000 }); } catch { throw new Error(`selector not found or not visible within 5 s: ${sel}`); }
   const b = await loc.boundingBox();
   if (!b) throw new Error(`no box for ${sel}`);
   return b;
 }
 
 async function runStep(page, st) {
-  if ('wait' in st) return sleep(st.wait);
+  if ('wait' in st) return sleep(Number(st.wait));
   if ('goto' in st) { await page.goto(st.goto, { waitUntil: 'load' }); return; }
   if ('move' in st) {
     if (Array.isArray(st.move)) return moveTo(page, st.move[0], st.move[1]);
@@ -113,6 +113,21 @@ async function runStep(page, st) {
   throw new UsageError(`unknown step: ${JSON.stringify(st)}`);
 }
 
+// Validate every step before Chrome starts, so a typo never costs a recording.
+const STEP_KEYS = { wait: 'num', goto: 'str', move: 'any', hover: 'str', click: 'str', scroll: 'num', scrollTo: 'str', drag: 'str', type: 'str' };
+function checkStep(st, i) {
+  const at = `step ${i}: ${JSON.stringify(st)}`;
+  if (!st || typeof st !== 'object' || Array.isArray(st)) throw new UsageError(`${at} must be an object`);
+  const k = Object.keys(STEP_KEYS).find((key) => key in st);
+  if (!k) throw new UsageError(`${at} has no known action (${Object.keys(STEP_KEYS).join(', ')})`);
+  const v = st[k];
+  if (STEP_KEYS[k] === 'num' && !Number.isFinite(Number(v))) throw new UsageError(`${at}: ${k} must be a number`);
+  if (STEP_KEYS[k] === 'str' && (typeof v !== 'string' || !v)) throw new UsageError(`${at}: ${k} must be a non-empty string`);
+  if (k === 'move' && !(typeof v === 'string' || (Array.isArray(v) && v.length === 2 && v.every(Number.isFinite)))) throw new UsageError(`${at}: move must be a selector or [x, y]`);
+  if (k === 'drag' && !Number.isFinite(Number(st.to))) throw new UsageError(`${at}: drag needs a numeric "to" (0-1)`);
+  if (k === 'scrollTo' && st.offset != null && !Number.isFinite(Number(st.offset))) throw new UsageError(`${at}: offset must be a number`);
+}
+
 cli(HELP, { strings: ['script', 'out', 'name', 'size', 'dpr', 'fps', 'crf'], bools: ['cursor', 'no-cursor', 'keep-frames'], defaults: { out: '_rec' }, positionals: 1 }, async ({ flags, pos }) => {
   const url = pos[0];
   if (!/^(https?|file):\/\//i.test(url)) throw new UsageError('url must start with http(s):// or file://');
@@ -122,6 +137,7 @@ cli(HELP, { strings: ['script', 'out', 'name', 'size', 'dpr', 'fps', 'crf'], boo
     if (!existsSync(flags.script)) throw new UsageError(`script not found: ${flags.script}`);
     try { steps = JSON.parse(readFileSync(flags.script, 'utf8')); } catch (e) { throw new UsageError(`bad script JSON: ${e.message}`); }
     if (!Array.isArray(steps)) throw new UsageError('script must be a JSON array');
+    steps.forEach(checkStep);
   }
   const disp = detectDisplay();
   let w = disp.w, h = disp.h;
@@ -143,6 +159,8 @@ cli(HELP, { strings: ['script', 'out', 'name', 'size', 'dpr', 'fps', 'crf'], boo
   const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
   const evenW = Math.round(pw / 2) * 2, evenH = Math.round(ph / 2) * 2;
 
+  // Frames are removed on failure too (unless --keep-frames), so a broken run leaves nothing behind.
+  try {
   const { chromium } = await import('playwright');
   const browser = await chromium.launch({ channel: 'chrome' });
   const frames = [];
@@ -190,10 +208,12 @@ cli(HELP, { strings: ['script', 'out', 'name', 'size', 'dpr', 'fps', 'crf'], boo
     '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-movflags', '+faststart', mp4], { encoding: 'utf8' });
   if (r.status !== 0) throw new Error(`ffmpeg failed: ${r.stderr}`);
   const secs = frames.at(-1).t - frames[0].t + 0.5;
-  if (!flags['keep-frames']) rmSync(framesDir, { recursive: true, force: true });
   console.log(`frames: ${frames.length}`);
   console.log(`duration: ${secs.toFixed(1)}s`);
   console.log(`fps observed: ${(frames.length / secs).toFixed(1)} (encoded at ${fps})`);
   console.log(`size: ${evenW}x${evenH} (viewport ${w}x${h} @${dpr})`);
   console.log(`output: ${mp4}`);
+  } finally {
+    if (!flags['keep-frames']) rmSync(framesDir, { recursive: true, force: true });
+  }
 });
