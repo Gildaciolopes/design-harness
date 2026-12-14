@@ -8,6 +8,13 @@ Exit codes: 0 ok, 1 findings/usage error, 2 crash. Paths are relative to the cwd
 `node svg-render.mjs <in.svg> [--sizes 1024,256,64,32,16] [--out dir] [--bg #fff|transparent]`
 Example: `node svg-render.mjs logo.svg --sizes 512,32 --bg '#ffffff'` -> `_render/logo@512.png`, `_render/logo@32.png`
 
+## reel-ingest.mjs
+`node reel-ingest.mjs <url> --slug <kebab-name> [--root references/reels] [--lang auto] [--model path.bin] [--every 2] [--no-index]`
+Downloads a reel (yt-dlp), transcribes it (whisper-cli) and cuts frames (ffmpeg) into `<root>/<slug>/`: `video.mp4`, `caption.txt`, `transcript.txt`, `frames/tNNN.NNs.jpg`, `contact-sheet.jpg`. Needs `yt-dlp`, `ffmpeg`, `ffprobe`, `whisper-cli` on PATH.
+Model: `--model` (default `~/.cache/whisper/ggml-large-v3-turbo-q5_0.bin`), falling back to `~/.cache/whisper-cpp/ggml-small.bin`, else the transcript is skipped with a WARN. Tracking query params are stripped from every URL written.
+Unless `--no-index`, appends a stub under `## Pending critique` in `INDEX.md` (created at the end if absent; skipped if the slug exists). Hidden testing flag `--index <path>` edits that INDEX.md instead of `<root>/INDEX.md`.
+Raw material is gitignored (third-party): never `git add -f` it. Critique with the reference-critic workflow before adding rules; never take reels as truth.
+
 ## svg-audit.mjs
 `node svg-audit.mjs <in.svg> [--json]`
 Example: `node svg-audit.mjs logo.svg` (exit 1 if any FAIL; WARNs do not fail)
