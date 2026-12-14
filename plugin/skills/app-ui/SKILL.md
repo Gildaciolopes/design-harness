@@ -28,13 +28,13 @@ DESIGN.md is the source; write the theme once, in the project's own idiom, and u
 
 | Stack | Where tokens go |
 |---|---|
-| SwiftUI / UIKit | Color sets in the asset catalog (light + dark appearances), a `Theme` with spacing/radius constants, text styles mapped to Dynamic Type (`.font(.body)`, or `Font.custom(_:size:relativeTo:)` for brand fonts) |
+| SwiftUI / UIKit | Color sets in the asset catalog (light + dark appearances), a `Theme` with spacing/radius constants, text styles mapped to Dynamic Type (SwiftUI: `.font(.body)`, or `Font.custom(_:size:relativeTo:)` for brand fonts; UIKit: `UIFontMetrics(forTextStyle:).scaledFont(for:)` with `adjustsFontForContentSizeCategory = true`) |
 | Compose | `MaterialTheme` (`ColorScheme` light/dark from the palette, `Typography`, `Shapes`), spacing in a `CompositionLocal` or object |
 | React Native / Expo | one `theme.ts` (colors per scheme via `useColorScheme`, spacing, radius, type scale), consumed by a styled wrapper or `StyleSheet` |
 | Flutter | `ThemeData` + `ColorScheme` (light/dark), `TextTheme`, `ThemeExtension` for brand-only tokens |
 
 - Keep the semantic roles from DESIGN.md (`primary`, `surface`, `on-surface`…), never raw hex in screens.
-- Dark mode is a second palette checked for contrast (`palette.mjs`), not an inverted one.
+- Dark mode is a second palette, not an inverted one: generate it with `palette.mjs` and read its contrast table, then `npx -y @google/design.md@latest lint DESIGN.md`.
 - Brand fonts must scale with the system text size: register them for Dynamic Type (iOS) and use `sp` (Android) / `allowFontScaling` (RN, default on) / `textScaler` (Flutter).
 - Nested radii follow `../color-type/SKILL.md` § Nested radii, written per platform with `../color-type/references/nested-radii.md`.
 
@@ -76,13 +76,13 @@ On top of `anti-ai-look.md`, an app screen fails review when it has:
 - Light and dark; largest accessibility text size; smallest supported device (e.g. iPhone SE width) and a large one.
 - Screen reader: every control has a label (`accessibilityLabel`, `contentDescription`, `Semantics`); order makes sense.
 - Contrast from DESIGN.md is proven; no off-token colors. Touch targets measured, not guessed.
-- Nested radii: for each card/button/image pair near a corner, outer − inner = padding + border (±1).
+- Nested radii: for each card/button/image pair near a corner with gap ≤ 24, `r_inner = max(0, r_outer − gap)` (±1), gap = padding + border; exemptions per `../color-type/SKILL.md` § Nested radii.
 - Project checks: build, typecheck, tests. Fix before showing.
 
 ## 7. Delivery
 
 - **App icon** from the approved symbol: `logo-svg` § kit and `kit-export.mjs` (rounded-square construction in `../logo-svg/references/construction.md`). iOS: 1024×1024 master; dark and tinted appearances since iOS 18; on iOS 26 layered icons built in Icon Composer (Xcode) add clear appearances and give the most control; Android: adaptive icon (foreground + background layers, monochrome layer for themed icons). Test at small sizes with `test-sheet.mjs`.
-- **Store screenshots**: real screens with one short benefit line each, sized per store specs (App Store: a 6.9-inch set, or 6.5-inch if none; Google Play: 2–8 per type, each side 320–3840 px, long side at most 2.3× the short; recheck the live pages before export). Mockup prompts for marketing art go through `image-prompts`.
+- **Store screenshots**: real screens with one short benefit line each, sized per store specs (App Store: a 6.9-inch set, or 6.5-inch if none; Google Play: 2–8 per type, each side 320–3840 px, long side at most 2.3× the short per Play Console help "Add preview assets"; recheck the live pages before export). Mockup prompts for marketing art go through `image-prompts`.
 - A short `DESIGN.md` addendum: platform mappings (token → code name), navigation map, decisions log.
 
 ## Rules of thumb
