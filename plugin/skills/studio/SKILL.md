@@ -77,6 +77,11 @@ Located at `../../scripts/` relative to this skill's base directory (`${CLAUDE_P
 | comparison page for the user to choose | `present` |
 | screenshot a site/landing (desktop + mobile, sliced) | `page-shot` |
 | favicons, PNGs, mono variants | `kit-export` |
+| Lighthouse scores + LCP element (`--lh-min` gate) | `page-shot --lighthouse` |
+| demo video of a page (scripted clicks, scroll, drag) | `page-record` |
+| text visible before its reveal animation, reduced motion | `motion-diag` |
+| same class defined in unrelated blocks of a global CSS | `css-collide` |
+| ingest a reel (video, caption, transcript, frames, INDEX stub) | `reel-ingest` |
 
 After installing or updating the plugin, **restart Claude Code**: skills and hooks only load in a new session.
 

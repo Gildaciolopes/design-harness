@@ -1,8 +1,8 @@
 # design-harness · plugin `atelie`
 
-A design harness for Claude Code: brand strategy, SVG logos, color and type systems, prompts for image-generation models, and (upcoming phases) landing pages and motion.
+A design harness for Claude Code: brand strategy, SVG logos, color and type systems, prompts for image-generation models, landing pages with an anti "AI look" stance, and QA scripts for the result (screenshots, Lighthouse, motion and CSS checks, demo videos). Motion pieces (logo reveals) are the next phase.
 
-atelie is a Claude Code plugin made of skills, an adversarial art-director agent, a hook that renders and audits every SVG you write, and a set of Node scripts. Raster images are left to external models (GPT Image, Ideogram, Nano Banana, Midjourney); atelie writes the prompts.
+atelie is a Claude Code plugin made of skills, critic agents (an adversarial art director, a reference critic and a design researcher), a hook that renders and audits every SVG you write, and a set of Node scripts. Raster images are left to external models (GPT Image, Ideogram, Nano Banana, Midjourney); atelie writes the prompts.
 
 ## Install / update
 
@@ -15,11 +15,15 @@ cd plugin/scripts && npm install                              # script dependenc
 
 **Restart Claude Code** after installing or updating: skills and hooks only load in a new session.
 
-System tools: `brew install resvg potrace imagemagick librsvg` · `npm i -g svgo` · Playwright via `npx`.
+System tools: `brew install resvg potrace imagemagick librsvg ffmpeg` · `npm i -g svgo` · Playwright uses your installed Google Chrome. For `reel-ingest`: `brew install yt-dlp whisper-cpp` plus a whisper ggml model.
 
 ## Usage
 
 Start with the `atelie:studio` skill ("I want a visual identity for X"). It reads or creates `BRAND.md` and `DESIGN.md` (at the repo root or in `docs/brand/<brand>/`) and routes to `brand-strategy`, `logo-svg`, `color-type` and `image-prompts`. Decisions are made through comparison pages opened in the browser (`scripts/present.mjs`).
+
+For a site, `atelie:web-landing` takes an approved brand through 3 first-fold directions, an approved prototype, the port to your framework and the QA gates (`page-shot --lighthouse`, `motion-diag`, `css-collide`, `page-record` for a demo video).
+
+External references (Instagram reels, sites, tips) are never taken as truth: `reel-ingest` pulls the material, then `reference-critic` and `design-researcher` critique it in parallel before any rule enters the harness (`plugin/skills/studio/references/critique-references.md`).
 
 Skill triggers also match Portuguese phrases (for example "identidade visual", "nova marca").
 
@@ -30,7 +34,7 @@ Skill triggers also match Portuguese phrases (for example "identidade visual", "
 - `plugin/hooks/` — renders and audits every `.svg` written
 - `plugin/scripts/` — see `plugin/scripts/README.md`
 - `references/` — index of 22 curated reels with critiques (`reels/INDEX.md`; videos, frames and transcripts stay local only, since they belong to their creators), research, installed tools
-- `PROPOSTA.md` (architecture proposal) · `BACKLOG.md` (findings from real use)
+- `PROPOSAL.md` (architecture proposal) · `BACKLOG.md` (findings from real use)
 
 Third-party skills used alongside (installed separately): impeccable, logo-design (kaankiziltug), apple-design and animations (Emil Kowalski), motion-design (LottieFiles), remotion-best-practices.
 
