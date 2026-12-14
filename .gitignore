@@ -13,3 +13,6 @@ references/reels/*/contact-sheet.jpg
 references/reels/*/video.*
 references/reels/*/*.info.json
 references/reels/*/*.tmp.wav
+
+# eval run outputs
+plugin/evals/results/
