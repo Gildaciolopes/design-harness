@@ -3,7 +3,6 @@ import { cli, UsageError } from './lib/cli.mjs';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { chromium } from 'playwright';
 
 const HELP = `
 motion-diag.mjs <url|file.html> [--sel "h1,h2,.reveal"] [--size 1440x900] [--step 80] [--gap 50] [--json] [--mobile]
@@ -147,6 +146,7 @@ cli(HELP, { strings: ['sel', 'size', 'step', 'gap'], bools: ['json', 'mobile'], 
   const sizes = [[Number(m[1]), Number(m[2])]];
   if (flags.mobile) sizes.push([390, 844]);
 
+  const { chromium } = await import('playwright');
   const browser = await chromium.launch({ channel: 'chrome' });
   const report = [];
   let fails = 0;
