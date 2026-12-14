@@ -34,3 +34,9 @@ Check before presenting any visual. A hit is not automatically wrong, but needs 
 - "hyperrealistic, 8k, trending on artstation, ultra detailed" filler.
 - Plastic skin, symmetrical stock people, floating devices, purple-teal lighting.
 - Generated text inside images (put text in layout, not in the image) unless model is Ideogram/GPT Image and text is exact and quoted.
+
+## Reels não são prova (2026-12-14)
+- O exemplo "pro" de um reel não prova nada: passe pelo teste de 16 px / mono / sem legenda antes de adotar (a baleia "pro designer" perdeu para a versão "ChatGPT").
+- Palavra gigante atrás de produto recortado é clichê de Dribbble 2025–26: precisa de um motivo.
+- Montar a interface com "Linear + Stripe + Apple" é o template SaaS de 2024: referência é princípio, não pele.
+- Reel que termina em "comenta X / link na bio" é funil de venda: desconte o viés.

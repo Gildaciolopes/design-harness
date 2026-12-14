@@ -1,4 +1,4 @@
-# Lições dos reels (frames em ~/projects/design-harness/references/reels/)
+# Lições dos reels (análises em references/reels/INDEX.md; frames ficam locais)
 
 ## Kimura — semiótica (semiotica-logo/)
 - Wollner: "você não pode usar um parafuso no seu logotipo" — signo preso ao produto fica obsoleto quando a marca diversifica, e é a 1ª ideia de qualquer um → baixa distinção.
@@ -25,3 +25,10 @@ Kooked, AR Barbers, Brick Yard, Patty Burgers. Padrão do "depois":
 
 ## Duo — entregáveis de identidade (identidade-visual-duo-banco/)
 Logo principal + versões (branco, azul, navy, degradê) · símbolo isolado em grid de fundos · paleta (royal, navy, quase-preto, menta destaque) · pattern de arcos concêntricos derivado do símbolo + slogan · tipografia (Koltav) specimen · mockups (app, cartão, ícone).
+
+## Palavra que vira forma: WHALE em baleia (whale-chatgpt-vs-pro/, criticado)
+O reel vende a palavra deformada na silhueta do animal como "pro" contra "ícone + caixa-alta espaçada = ChatGPT". O resultado "pro" lê baleia antes de WHALE, o W esmaga, H e A se fundem, a cauda corta o E, e a 16 px vira mancha. É envelope do Illustrator, não lettering desenhado; e é signo literal (regra do Wollner).
+- Teste obrigatório: a 32 px e 16 px, preto chapado, sem legenda, alguém que não sabe a palavra consegue digitá-la? Se não, desfaça a deformação.
+- Deforme 1–2 letras, nunca a palavra inteira. Peso de traço constante (desenhe os paths, sem envelope). Contraformas abertas a 16 px.
+- A forma tem de ser uma ideia específica, não o animal/objeto literal do produto.
+- É uma técnica entre outras, não "pro vs IA". Casos que funcionam (FedEx, Toblerone) escondem a forma sem sacrificar a leitura.

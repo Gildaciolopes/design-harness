@@ -31,3 +31,14 @@ Status v0.2.0 (2026-12-12): itens 1–16 resolvidos (scripts svg-bool, lockup, p
 17. **Landing construída inteira sem aprovar direção** → usuário: "ficou muito ruim, até a da Vercel estava melhor". Virou template SaaS (cartões brancos, títulos médios, marca sumida). Regra para a futura skill web-landing: primeiro 3 direções só da primeira dobra (comps HTML com copy real, desktop+mobile), usuário escolhe, só então a página inteira.
 18. **Ao remover uma metáfora rejeitada, pôr outra ideia forte no lugar** (não deixar vazio): tipografia gigante, cor cheia, o produto (conversa) como herói.
 19. **page-shot full-page não captura estado final de animação/posicionamento absoluto** em alguns casos; adicionar modo `--viewport` (screenshot só da dobra, após espera) — usado à mão com playwright.
+
+## Melhorias propostas (2026-12-14, depois da landing Bate Nota)
+20. **Skill `web-landing`** (fase 3) com o fluxo que funcionou: 3 direções só da 1ª dobra → protótipo HTML aprovado → port para o framework → uma feature por vez com aprovação visual. Inclui as "Lições de implementação" de web-anti-ai.md.
+21. **`page-record.mjs`**: gravar vídeo de demo da página (CDP screencast em jpeg + ffmpeg, cursor desenhado, roteiro de interações por seletor, resolução retina do usuário). Feito à mão para o sócio; virar script.
+22. **`motion-diag.mjs`**: rolar com a roda e medir opacidade de cada título ao entrar no viewport (pegou o bug "texto aparece e depois anima"). Rodar como gate de motion.
+23. **`lighthouse` no page-shot** (mobile + desktop, resumo de LCP/CLS e elemento LCP).
+24. **Gate de colisão de classes CSS**: listar seletores curtos definidos em mais de um bloco do CSS global.
+25. **Agentes de crítica com papéis fixos** para referências externas (reels, sites): `art-director` (visual) + pesquisador web (evidência), sempre com "o que está certo / errado / já coberto / regra testável". Hoje montado ad hoc.
+26. **Ingestão de reels como script** (`reel-ingest.mjs`: yt-dlp → whisper-cli → frames → contact sheet → entrada no INDEX com slots de crítica).
+27. **Evals do plugin**: casos de regressão (ex.: "landing SaaS genérica" deve ser recusada pelo anti-ai-look; teste de legibilidade da palavra-forma).
+28. **LICENSE**: definir licença antes de divulgar o repo público.

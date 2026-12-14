@@ -25,7 +25,7 @@ Comece pela skill `atelie:studio` ("quero uma identidade visual para X"). Ela l�
 - `plugin/agents/art-director.md` — crítico adversarial sobre PNGs renderizados
 - `plugin/hooks/` — renderiza e audita todo `.svg` escrito
 - `plugin/scripts/` — ver `plugin/scripts/README.md`
-- `references/` — 18 reels curados (frames, transcrições), pesquisa, ferramentas instaladas
+- `references/` — índice de 22 reels curados com crítica (`reels/INDEX.md`; vídeos, frames e transcrições ficam só locais, por serem dos criadores), pesquisa, ferramentas instaladas
 - `PROPOSTA.md` (arquitetura) · `BACKLOG.md` (achados de uso real)
 
 Skills de terceiros usadas junto (instaladas à parte): impeccable, logo-design (kaankiziltug), apple-design e animações (Emil Kowalski), motion-design (LottieFiles), remotion-best-practices.

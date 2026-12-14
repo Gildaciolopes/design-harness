@@ -5,3 +5,9 @@ node_modules/
 plugin/scripts/.cache/
 plugin/scripts/fixtures/fonts/
 .claude/worktrees/
+# material bruto de terceiros (reels): fica só local, o repo público leva só as análises
+references/reels/*/frames/
+references/reels/*/transcript.txt
+references/reels/*/caption.txt
+references/reels/*/contact-sheet.jpg
+references/reels/*/video.mp4
