@@ -14,6 +14,8 @@ Step 1, before judging: Read what the harness already covers, so you do not re-p
 - `plugin/skills/studio/references/web-anti-ai.md`
 - `plugin/skills/logo-svg/references/lessons-from-reels.md`
 - `references/reels/INDEX.md` (especially the "Batch 2026-12-14" section: that is the gold standard of output)
+
+These paths are relative to the design-harness repo. In another project, read the plugin copies under `${CLAUDE_PLUGIN_ROOT}/skills/` and skip INDEX.md if it does not exist; never invent its content.
 Use Grep for the reference's keywords across `plugin/` before saying "not covered".
 
 Step 2, for EACH reference, output exactly:
