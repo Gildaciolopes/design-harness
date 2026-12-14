@@ -33,7 +33,7 @@ Skill triggers also match Portuguese phrases (for example "identidade visual", "
 - `plugin/agents/` — `art-director` (adversarial critic of rendered PNGs), `reference-critic` (critique of external reels/sites/tips) and `design-researcher` (web evidence check for claims)
 - `plugin/hooks/` — renders and audits every `.svg` written
 - `plugin/scripts/` — see `plugin/scripts/README.md`
-- `references/` — index of 22 curated reels with critiques (`reels/INDEX.md`; videos, frames and transcripts stay local only, since they belong to their creators), research, installed tools
+- `references/` — index of 23 curated reels with critiques (`reels/INDEX.md`; videos, frames and transcripts stay local only, since they belong to their creators), research, installed tools
 - `PROPOSAL.md` (architecture proposal) · `BACKLOG.md` (findings from real use)
 
 Third-party skills used alongside (installed separately): impeccable, logo-design (kaankiziltug), apple-design and animations (Emil Kowalski), motion-design (LottieFiles), remotion-best-practices.

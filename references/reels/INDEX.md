@@ -90,3 +90,9 @@ reanimate · remotion-dev/skills · LottieFiles/motion-design-skill · motionmax
 ### 10-marcas-para-copiar — Kauan Batista (instagram.com/reel/DgyEhzRRdiX)
 - Claim: Apple (motion), Duolingo (onboarding), Linear (UI), Pentagram (type), Muji (minimalism), Airbnb (search), Aesop (art direction), Notion (dashboard), Stripe (landing), Framer (micro-interaction).
 - Critique: everyone copying the list breeds sameness (the "Linear look" is already generic; LogRocket, HN Dec/2025); the principle is worth it, not the skin. Becomes a rule of 1 main reference + 2 supporting, anchored in BRAND.md.
+
+## Batch 2026-12-14 (2)
+
+### cantos-apple-concentric — Jorge Guilherme (instagram.com/reel/Dg6C0j1BJ79) + carousel and skill "cantos-apple" (github.com/feBittar/cantos-apple, MIT)
+- Claim: nested rounded boxes need outer radius = inner radius + gap (reel: 30 + 10 = 40); the skill audits every nested pair, uses inner = outer − gap and flips to raising the outer when the inner would drop under 4 (its example: card 16 → 32 with button 12 and padding 20).
+- Critique: the geometry holds (Cloud Four, "The math behind nesting rounded corners"; Apple `ConcentricRectangle` / `concentric(minimum:)` docs, iOS 26). The reel is half a rule: in a brand system the outer radius is the token and the inner is derived. The carousel's own "after 32" card reads as a bubble, so raising the outer is a fallback checked in a render, with less padding as the first fix. Exact only for circular arcs; no source on squircles. Not recommended as a companion skill (mostly SwiftUI, and its flip step silently changes the outer token); the formula was absorbed instead. Rule → `color-type/SKILL.md` § Nested radii, QA line in `web-landing`, inset line in `logo-svg/references/construction.md`.

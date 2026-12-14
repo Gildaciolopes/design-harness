@@ -72,6 +72,7 @@ Full rationale in the implementation-lessons section of `web-anti-ai.md`.
 - Project checks: typecheck, build, e2e (whatever `package.json` defines). Fix before showing.
 - Scripts in `../../scripts/` (relative to this skill's base directory; run with `--help` first): `motion-diag.mjs` (text visible before its reveal, reduced-motion), `css-collide.mjs` (the same class defined in unrelated blocks of a global stylesheet), `page-shot.mjs --lighthouse` (scores, LCP element; `--lh-min` as a gate), `page-record.mjs` (demo video). If a script is missing in an older install, do the check by hand; do not invent it.
 - Contrast from DESIGN.md is already proven; do not introduce off-token colors.
+- Nested radii: for every card/button/image pair near a corner, `r_outer − r_inner` = padding + border (±1 px). Rule and exemptions: `../color-type/SKILL.md` § Nested radii.
 
 ## 8. Delivery
 

@@ -43,3 +43,5 @@ Status v0.2.0 (2026-12-12): items 1–16 resolved (scripts svg-bool, lockup, pre
 26. ~~**Reel ingestion as a script** (`reel-ingest.mjs`: yt-dlp → whisper-cli → frames → contact sheet → INDEX entry with critique slots).~~ Done in #13.
 27. ~~**Plugin evals**: regression cases (e.g. a "generic SaaS landing" must be rejected by anti-ai-look; word-shape legibility test).~~ Done in #15.
 28. ~~**LICENSE**~~: MIT (2026-12-14).
+29. **reel-ingest claim extraction** picks the reel's opening hook ("rule in under 10 seconds…") instead of the rule itself, and the uploader field keeps the bio tagline. Prefer the caption's first non-CTA sentence, then transcript sentences with numbers or an imperative; keep the uploader to the name before " • ".
+30. **Carousel posts** (image + long text, as for cantos-apple) have no ingest path: `reel-ingest` only handles videos. Add `--images` / `--text` inputs, or a `post-ingest` mode, so carousels land in the same folder layout.

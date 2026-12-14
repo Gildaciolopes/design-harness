@@ -44,6 +44,7 @@
 
 ## Containers / app icons
 - Rounded square radius ≈ 22 % (`rx=56` on 256). Symbol ≈ 60–70 % of container, optically centered.
+- A rounded shape inset in the container near its corner (inner badge, frame, plate) is concentric: inner radius = container radius − inset, never the same radius as the container.
 
 ## Avoid in masters
 `<text>`, `<image>`, filters, masks/clipPaths, deep transforms, > 3 colors, gradients as identity, details < 1/64 of size, editor metadata.

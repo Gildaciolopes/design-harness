@@ -16,3 +16,5 @@ references/reels/*/*.tmp.wav
 
 # eval run outputs
 plugin/evals/results/
+references/reels/*/*.png
+references/reels/*/skill-*.md

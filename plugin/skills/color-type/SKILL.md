@@ -35,7 +35,18 @@ Reference trios the user liked (from reels): `#5B08E8 #FDFEFF #FF167A` · `#F766
 
 ## Tokens → DESIGN.md
 
-Write `DESIGN.md` following the Google design.md spec (YAML front matter tokens + prose rationale). Lint gotchas seen in practice: a color named `primary` is required; `fontSize` must be a plain dimension (no `clamp()`; put the mobile size in a comment/prose); component sub-tokens are only `backgroundColor, textColor, typography, rounded, padding, size, height, width` (borders, shadows, focus rings go in prose); no `elevation` refs from components; `transparent` backgrounds trigger a false contrast warning (use the canvas color). Get the spec text with `npx -y @google/design.md@latest spec` and validate with `npx -y @google/design.md@latest lint DESIGN.md` (contrast + references). Include: colors (roles, not just hues), typography (families, scale, weights), spacing (4/8 base), radius (one family: sharp / soft / round — tie to shape language of the logo), elevation, motion (durations 150–300 ms UI, easing; springs per `apple-design`), and the 60-30-10 statement.
+Write `DESIGN.md` following the Google design.md spec (YAML front matter tokens + prose rationale). Lint gotchas seen in practice: a color named `primary` is required; `fontSize` must be a plain dimension (no `clamp()`; put the mobile size in a comment/prose); component sub-tokens are only `backgroundColor, textColor, typography, rounded, padding, size, height, width` (borders, shadows, focus rings go in prose); no `elevation` refs from components; `transparent` backgrounds trigger a false contrast warning (use the canvas color). Get the spec text with `npx -y @google/design.md@latest spec` and validate with `npx -y @google/design.md@latest lint DESIGN.md` (contrast + references). Include: colors (roles, not just hues), typography (families, scale, weights), spacing (4/8 base), radius (one family: sharp / soft / round — tie to shape language of the logo; nested radii per the rule below), elevation, motion (durations 150–300 ms UI, easing; springs per `apple-design`), and the 60-30-10 statement.
+
+### Nested radii (concentric corners)
+
+A rounded element inside a rounded container, near its corner (button or image in a card, card in a sheet), must share the corner's center, or the gap visibly changes along the curve. Choose the outer radius as the token; derive the inner one:
+
+- `r_inner = max(0, r_outer − gap)`, where gap = the container's padding + its border width (not sibling gap, shadow, ring or outline). With unequal padding on the two axes, use the smaller one. In CSS, tie them: `border-radius: max(0px, calc(var(--r-card) - var(--pad-card)))`.
+- If `r_inner` comes out under ~4 px, first reduce the padding. Raising the outer radius instead (`r_outer = r_inner + gap`) is valid geometry, but check it in a render: on a small card a doubled radius (16 → 32) reads as a bubble, the generic soft look of `../studio/references/anti-ai-look.md`.
+- Exempt: pills and circles (`999px` on both already lands concentric), elements far from the parent's corner, and gaps over ~24 px (the two curves are no longer read together).
+- The formula is exact for circular arcs. For continuous ("squircle") corners, e.g. CSS `corner-shape: squircle` or SwiftUI `.continuous`, it is only an approximation: check the render.
+- Native help: SwiftUI on iOS 26+ has `ConcentricRectangle` (`corners: .concentric(minimum:)`, `isUniform:`) with `containerShape(_:)` on the parent. On the web there is no native value yet (CSS proposal: csswg-drafts #7707).
+- Test: for every nested pair with gap ≤ 24 px, `r_outer − r_inner` is within ±1 px of the gap, and no inner radius is negative.
 
 ## Brandbook page (after kit)
 
