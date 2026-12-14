@@ -38,7 +38,7 @@ If `BRAND.md` is missing, nothing visual starts: run `brand-strategy` first. A l
 | palette, colors, fonts, type scale, tokens, DESIGN.md | `color-type` |
 | mockups, moodboards, illustrations, product photos, anything raster | `image-prompts` (atelie writes prompts; the user runs them in an external model) |
 | kit, favicons, brandbook | `logo-svg` (§ kit) + `scripts/kit-export.mjs` |
-| landing page / site UI | use installed `impeccable` + `apple-design` with this DESIGN.md, then apply `references/web-anti-ai.md` |
+| landing page / site UI / hero / section | `web-landing` (3 first-fold directions, prototype, port); uses installed `impeccable` + `apple-design` with this DESIGN.md and `references/web-anti-ai.md` |
 | motion, logo reveal, video | `motion-design` (LottieFiles) + `remotion-best-practices` with this DESIGN.md |
 
 ## Pipeline (new identity)
