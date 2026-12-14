@@ -28,6 +28,12 @@ Example: `node palette.mjs --base '#2f6fed' --mode triad --name acme --out brand
 Example: `node text-outline.mjs --font brand/fonts/inter-700-normal.ttf --text atelie --tracking 20 --out wordmark.svg`
 (No GSUB shaping/ligatures; kerning applied when the font exposes it. woff2 unsupported.)
 
+## page-record.mjs
+`node page-record.mjs <url> [--script steps.json] [--out dir] [--name base] [--size 1470x956] [--dpr 2] [--fps 60] [--crf 20] [--cursor|--no-cursor] [--keep-frames]`
+Records a page interaction to mp4: installed Google Chrome via Playwright, CDP screencast frames, ffmpeg (libx264) encode. Needs ffmpeg on PATH. Default size/dpr come from the main macOS display (`system_profiler`, Retina -> dpr 2), fallback 1440x900 @1. A visible cursor is injected by default.
+Steps JSON (array): `{"wait":ms}`, `{"move":"sel"|[x,y]}`, `{"hover":"sel"}`, `{"click":"sel"}`, `{"scroll":px}` (wheel, so smooth-scroll libs react), `{"scrollTo":"sel","offset":90}`, `{"drag":"input[type=range]","to":0.6}`, `{"type":"sel","text":"..."}`, `{"goto":"url"}`. Without `--script`: wait 3 s, scroll to bottom, wait, scroll back to top.
+Example: `node page-record.mjs http://localhost:3000/ --script fixtures/record-steps.example.json --out _rec --name tour` (the example script expects a `.btn`, a `#pricing` section and a `#seats` range input; adapt the selectors to your page). Every step is validated before Chrome starts; frames are deleted on success and on failure unless `--keep-frames`.
+
 ## font-fetch.mjs
 `node font-fetch.mjs <family> [--weight 400] [--style normal] [--out dir]`
 Example: `node font-fetch.mjs "Space Grotesk" --weight 700` -> `brand/fonts/space-grotesk-700-normal.ttf` (prints license)

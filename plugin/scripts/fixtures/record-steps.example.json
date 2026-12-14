@@ -1,0 +1,13 @@
+[
+  {"wait": 1500},
+  {"hover": ".btn"},
+  {"wait": 800},
+  {"scrollTo": "#pricing", "offset": 90},
+  {"wait": 1000},
+  {"drag": "#seats", "to": 0.6},
+  {"wait": 1200},
+  {"scroll": 800},
+  {"wait": 1500},
+  {"scroll": -800},
+  {"wait": 1000}
+]
