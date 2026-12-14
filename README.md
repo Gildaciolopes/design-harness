@@ -26,7 +26,7 @@ Skill triggers also match Portuguese phrases (for example "identidade visual", "
 ## Structure
 
 - `plugin/skills/` — studio, brand-strategy, logo-svg, color-type, image-prompts, web-landing
-- `plugin/agents/art-director.md` — adversarial critic that judges rendered PNGs
+- `plugin/agents/` — `art-director` (adversarial critic of rendered PNGs), `reference-critic` (critique of external reels/sites/tips) and `design-researcher` (web evidence check for claims)
 - `plugin/hooks/` — renders and audits every `.svg` written
 - `plugin/scripts/` — see `plugin/scripts/README.md`
 - `references/` — index of 22 curated reels with critiques (`reels/INDEX.md`; videos, frames and transcripts stay local only, since they belong to their creators), research, installed tools

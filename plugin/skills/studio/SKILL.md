@@ -40,6 +40,7 @@ If `BRAND.md` is missing, nothing visual starts: run `brand-strategy` first. A l
 | kit, favicons, brandbook | `logo-svg` (§ kit) + `scripts/kit-export.mjs` |
 | landing page / site UI / hero / section | `web-landing` (3 first-fold directions, prototype, port); uses installed `impeccable` + `apple-design` with this DESIGN.md and `references/web-anti-ai.md` |
 | motion, logo reveal, video | `motion-design` (LottieFiles) + `remotion-best-practices` with this DESIGN.md |
+| critique a reel / site / external tip | agents `reference-critic` + `design-researcher` in parallel (`references/critique-references.md`) |
 
 ## Pipeline (new identity)
 
@@ -83,4 +84,5 @@ After installing or updating the plugin, **restart Claude Code**: skills and hoo
 
 - `references/anti-ai-look.md` — consolidated anti-pattern list (web + brand + image).
 - `references/web-anti-ai.md` — landing/site rules from curated reels.
+- `references/critique-references.md` — workflow to criticize external references before they become rules.
 - Original curated material: `~/projects/design-harness/references/` (reels with frames, research).
