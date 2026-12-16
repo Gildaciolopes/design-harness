@@ -1,0 +1,34 @@
+# EXAMPLE flow: swipe a row, confirm the action, assert removal, undo, assert restore.
+# Covers the patterns screenshots cannot: swipe, dialog/prompt, undo.
+appId: ${APP_ID}
+name: Swipe to remove (with undo)
+---
+- runFlow: lib/start.yaml
+# Android: do NOT call hideKeyboard here. With no keyboard up Maestro sends BACK and pops the screen.
+# Call it only right after inputText.
+- swipe:
+    from:
+      text: "Banana, 6 un.*"        # a seeded row, by contract label
+    direction: LEFT
+# Some stacks reveal a button, others delete on full swipe: tap it only if it shows.
+- runFlow:
+    when:
+      visible: "(Remove|Delete)"
+    commands:
+      - tapOn: "(Remove|Delete)"
+- assertNotVisible: "Banana, 6 un.*"
+- takeScreenshot: b-swipe-1-removed
+- tapOn: "Undo"                      # snackbar/toast action; give it a label distinct from other buttons
+- assertVisible: "Banana, 6 un.*"
+- takeScreenshot: b-swipe-2-restored
+
+# Dialog / prompt input pattern (text prompt after a menu action):
+# - tapOn: "Rename"
+# - tapOn: "Name field"              # a dialog button must NOT share a label with the screen button that opened it
+# - inputText: "New name"
+# - tapOn: "Save"                    # Maestro taps the FIRST match and never reports ambiguity
+# - assertVisible: "New name.*"
+#
+# Long-press / drag:
+# - longPressOn: "Banana, 6 un.*"
+# - swipe: { start: "50%,40%", end: "50%,70%" }
