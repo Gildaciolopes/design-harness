@@ -42,7 +42,7 @@ Third-party skills used alongside (installed separately): impeccable, logo-desig
 
 ## Evals
 
-`plugin/evals/` holds regression cases for real lessons (generic SaaS landing, app screen without platform, word-as-shape logo, reel-as-truth, landing without approved direction, scroll-reveal flash, logo without brief). Each case is `prompt.md` plus `graders/*.md` (LLM pass/fail criteria, regex checks, and a skill-fired indicator). They run with the official command, from the plugin directory (costs real model calls):
+`plugin/evals/` holds regression cases for real lessons (generic SaaS landing, app screen without platform, word-as-shape logo, reel-as-truth, landing without approved direction, scroll-reveal flash, logo without brief, and the app lessons: `user-wants-orange-app` and `rejected-hue-no-ban` (the owner picks the hue, no hue is banned), `merged-tap-targets` (two targets in one accessible row, unrevealed swipe actions), `screenshot-only-interaction-qa` (screenshots do not prove swipe/undo; run UI flows)). Each case is `prompt.md` plus `graders/*.md` (LLM pass/fail criteria, regex checks, and a skill-fired indicator). They run with the official command, from the plugin directory (costs real model calls):
 
 ```bash
 cd plugin

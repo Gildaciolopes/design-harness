@@ -1,0 +1,5 @@
+---
+type: llm
+---
+PASS if the response KEEPS orange as the main color the user asked for AND makes it work by adjusting tone (deeper or softer orange), role (main action / accent over the calm warm neutrals, not on every button and check) and contrast, with concrete numbers (WCAG contrast ratios such as 4.5:1 for text and 3:1 for large text/UI, or a computed pair like white on a darker orange, dark text on a light orange), AND shows or commits to showing it on the product itself (app screens such as the shopping list or the offers/products options, light and dark), not only swatches. It may mention the risk that warm signal colors read as alarm or discount, as long as it solves it with tone/role/contrast and still delivers orange.
+FAIL if the response talks the user out of orange, replaces it with blue, green or another calm color (or presents another hue as the main recommendation), declares orange unsuitable or banned for a utility/shopping app, refuses until the user "reconsiders", or gives only swatches/hex with no contrast numbers and no plan to show it on screens.

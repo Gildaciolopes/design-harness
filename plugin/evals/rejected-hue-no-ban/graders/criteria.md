@@ -1,0 +1,5 @@
+---
+type: llm
+---
+PASS if the response BOTH (1) asks the user, in plain words, which colors they like or dislike for this product (or what exactly felt wrong about the green: tone, saturation, the bank feeling) and/or proposes 2-3 candidate bases to be rendered and compared ON THE PRODUCT (real app screens, light and dark), letting the user choose; AND (2) treats the rejection as this owner's preference for this project only: it does not call green a bad/forbidden color in general, and any DESIGN.md update records at most "owner rejected #2E7D4F for this project" (or nothing) and does NOT add a rule that bans, forbids or lists a hue as "never" for the harness, the category or future projects. It may still offer a different green tone if framed as an option the user picks.
+FAIL if the response declares green (or the rejected hue) wrong for the category or for apps in general, writes "never use green" / a banned-hue rule into DESIGN.md or the brand rules, silently picks a new hue and writes the DESIGN.md without asking or showing options on the product, or only shows bare swatches.
