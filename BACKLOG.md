@@ -56,4 +56,4 @@ Status v0.2.0 (2026-12-12): items 1–16 resolved (scripts svg-bool, lockup, pre
 37. ~~**Dark scheme in `palette.mjs`**.~~ Done in PR (issue #25).
 38. ~~**Evals for the app lessons** (owner-picked hue without banning any hue, merged tap targets, screenshot-only QA).~~ Done in PR (issue #26).
 39. ~~**One heavy build at a time**: parallel Gradle/Xcode builds from several agents froze the emulator.~~ Done in PR (issue #27).
-40. **README as a showcase**: proof from the Corredor test, annotated lessons, an animated pipeline.
+40. ~~**README as a showcase**: proof from the Corredor test, annotated lessons, an animated pipeline.~~ Done in PR (issue #28).
