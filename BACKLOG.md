@@ -55,5 +55,5 @@ Status v0.2.0 (2026-12-12): items 1–16 resolved (scripts svg-bool, lockup, pre
 36. **Icon parity across stacks**: one icon library with packages for every target stack before any custom SVG icon.
 37. **Dark scheme in `palette.mjs`**.
 38. **Evals for the app lessons** (owner-picked hue without banning any hue, merged tap targets, screenshot-only QA).
-39. **One heavy build at a time**: parallel Gradle/Xcode builds from several agents froze the emulator.
+39. ~~**One heavy build at a time**: parallel Gradle/Xcode builds from several agents froze the emulator.~~ Done in PR (issue #27).
 40. **README as a showcase**: proof from the Corredor test, annotated lessons, an animated pipeline.

@@ -98,3 +98,4 @@ Before the first run of a stack, read `references/stack-notes.md` (accessibility
 - One key screen approved before the flow; one screen per round after.
 - Platform first, brand inside it: users know their phone better than they know your app.
 - Nothing in the app the product does not do.
+- Several stacks, several agents: split the writing, not the building. Agents may write code for different stacks in parallel, but run **one heavy build at a time** (Xcode, Gradle, Flutter, Expo prebuild), queued by the lead; parallel builds on one machine pushed load to ~100 and froze the emulator in the Corredor test. Each agent gets its own device (simulator UDID / emulator serial) and unique scratch and log paths. Check free disk first (`df -h`; an emulator needs ~7.4 GB).
