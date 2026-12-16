@@ -7,7 +7,7 @@ import { join } from 'node:path';
 
 const HELP = `
 palette.mjs --base #hex [--mode golden|analogous|complementary|split|triad|tetrad|mono] [--out dir] [--name brand]
-            [--scheme brand-led|ink-accent] [--roles "60=surface,30=dark,10=primary"] [--ink #hex]
+            [--scheme brand-led|ink-accent] [--roles "60=surface,30=dark,10=primary"] [--ink #hex] [--no-dark]
 
 Builds roles (primary, accent, light, dark, neutral), 11-step OKLCH ramps
 (50,100..900,950) for primary and neutral, a 60-30-10 suggestion and a WCAG 2
@@ -22,6 +22,13 @@ into --out (default ./brand/). Default mode: golden.
   surface, primary, accent, light, dark, neutral.
 --ink #hex sets the dark role explicitly instead of deriving it.
 Contrast table also lists roles with < 3:1 on surface as "never use as text on light".
+Dark scheme (own palette, not an inversion; skip with --no-dark): dark-canvas, dark-surface,
+dark-surface-raised, dark-ink, dark-body, dark-muted, dark-hairline (neutrals tinted toward the base
+hue, low OKLCH chroma), dark-primary (button fill; on-primary is white or near-black, whichever
+contrasts more, >= 4.5), dark-primary-text (>= 7 on dark-canvas when reachable, else >= 4.5),
+dark-primary-soft (primary-text on it >= 4.5), dark-positive, dark-attention (>= 4.5, aim 7 on
+dark-surface). Written to the json ("dark", with ratios) and to tokens.css (--<name>-dark-*).
+Review it on the product: it is generated, not hand-tuned.
 Exit: 0 ok, 1 usage error, 2 crash.
 `;
 
@@ -72,9 +79,60 @@ function buildRoles(base, mode) {
   return { primary: base, accent, light, dark, neutral, extras };
 }
 
+// Dark scheme. L-search helper: first lightness (stepping in `dir`) whose hex hits `target` on `bg`.
+function searchL(h, c, from, dir, bg, target) {
+  let best = null;
+  for (let l = from; l >= 0.1 && l <= 0.98; l = +(l + dir * 0.01).toFixed(2)) {
+    best = hex(oklch(l, c, h));
+    if (wcagContrast(best, bg) >= target) return best;
+  }
+  return best;
+}
+
+function buildDark(base) {
+  const lch = toOklch(base), h = lch.h ?? 0, c = lch.c ?? 0;
+  const tint = Math.min(0.016, Math.max(0.006, c * 0.1)); // low chroma, never pure grey
+  const n = (l, k = 1) => hex(oklch(l, tint * k, h));
+  const t = {
+    canvas: n(0.17), surface: n(0.215), 'surface-raised': n(0.27), hairline: n(0.3),
+    ink: n(0.97, 0.5), body: n(0.86, 0.7), muted: n(0.72, 0.8),
+  };
+  // fill: lightness nearest the base where white or near-black text reaches 4.5
+  const onOf = (f) => (wcagContrast('#ffffff', f) >= wcagContrast(t.canvas, f) ? '#ffffff' : t.canvas);
+  const fillC = Math.max(c, 0.1);
+  let fill = null;
+  for (let d = 0; d <= 0.6 && !fill; d = +(d + 0.01).toFixed(2)) {
+    for (const l of [lch.l - d, lch.l + d]) {
+      if (l < 0.3 || l > 0.92) continue;
+      const f = hex(oklch(l, fillC, h));
+      if (wcagContrast(onOf(f), f) >= 4.5) { fill = f; break; }
+    }
+  }
+  fill ??= hex(oklch(0.5, fillC, h));
+  t.primary = fill;
+  t['on-primary'] = onOf(fill);
+  t['primary-text'] = wcagContrast(fill, t.canvas) >= 7 ? fill : searchL(h, Math.max(c, 0.1), 0.7, 1, t.canvas, 7);
+  let softL = 0.25, soft = n(softL);
+  const softC = Math.min(Math.max(c * 0.4, 0.03), 0.06);
+  for (; softL >= 0.12; softL = +(softL - 0.01).toFixed(2)) {
+    soft = hex(oklch(softL, softC, h));
+    if (wcagContrast(t['primary-text'], soft) >= 4.5) break;
+  }
+  t['primary-soft'] = soft;
+  t.positive = searchL(150, 0.13, 0.7, 1, t.surface, 7);
+  t.attention = searchL(28, 0.15, 0.7, 1, t.surface, 7);
+  const pairs = [
+    ['ink', 'canvas'], ['body', 'canvas'], ['muted', 'canvas'], ['muted', 'surface'],
+    ['on-primary', 'primary'], ['primary-text', 'canvas'], ['primary-text', 'surface'], ['primary-text', 'primary-soft'],
+    ['positive', 'surface'], ['attention', 'surface'],
+  ];
+  const contrast = pairs.map(([fg, bg]) => ({ fg, bg, ratio: +wcagContrast(t[fg], t[bg]).toFixed(2) }));
+  return { tokens: t, contrast };
+}
+
 const contrastLabel = (r) => (r >= 4.5 ? 'AA' : r >= 3 ? 'AA-large' : 'FAIL');
 
-cli(HELP, { strings: ['base', 'mode', 'out', 'name', 'scheme', 'roles', 'ink'], defaults: { mode: 'golden', out: 'brand', name: 'brand', scheme: 'brand-led' } }, ({ flags }) => {
+cli(HELP, { bools: ['no-dark'], strings: ['base', 'mode', 'out', 'name', 'scheme', 'roles', 'ink'], defaults: { mode: 'golden', out: 'brand', name: 'brand', scheme: 'brand-led' } }, ({ flags }) => {
   if (!flags.base) throw new UsageError('--base is required');
   const base = parse(flags.base);
   if (!base) throw new UsageError(`cannot parse color: ${flags.base}`);
@@ -132,12 +190,18 @@ cli(HELP, { strings: ['base', 'mode', 'out', 'name', 'scheme', 'roles', 'ink'], 
 
   ensureDir(flags.out);
   const p = (ext) => join(flags.out, `${flags.name}.${ext}`);
-  writeFileSync(p('palette.json'), JSON.stringify({ base: hex(base), mode: flags.mode, scheme: flags.scheme, roles, extras, ramps, allocation, contrast, warnings }, null, 2) + '\n');
+  const dark = flags['no-dark'] ? null : buildDark(base);
+  writeFileSync(p('palette.json'), JSON.stringify({ base: hex(base), mode: flags.mode, scheme: flags.scheme, roles, extras, ramps, allocation, contrast, warnings, ...(dark ? { dark } : {}) }, null, 2) + '\n');
 
   const v = (k, val) => `  --${flags.name}-${k}: ${val};`;
   const css = [`:root {`, ...Object.entries(roles).map(([k, x]) => v(k, x)),
     ...extras.map((x, i) => v(`extra-${i + 1}`, x)),
     ...Object.entries(ramps).flatMap(([n, rp]) => Object.entries(rp).map(([s, x]) => v(`${n}-${s}`, x))),
+    ...(dark ? ['  /* dark scheme: its own palette, not an inversion; ratios are WCAG 2 */',
+      ...Object.entries(dark.tokens).map(([k, x]) => {
+        const notes = dark.contrast.filter((c) => c.fg === k).map((c) => `${c.ratio}:1 on ${c.bg}`);
+        return v(`dark-${k}`, x) + (notes.length ? ` /* ${notes.join(', ')} */` : '');
+      })] : []),
     `}`, ''].join('\n');
   writeFileSync(p('tokens.css'), css);
 
@@ -152,6 +216,11 @@ cli(HELP, { strings: ['base', 'mode', 'out', 'name', 'scheme', 'roles', 'ink'], 
   console.log('\nWCAG 2 contrast (text on background):');
   for (const c of contrast) console.log(`  ${c.fg.padEnd(8)} on ${c.bg.padEnd(8)} ${String(c.ratio).padStart(6)}  ${c.rating}`);
   for (const w of warnings) console.log(`  WARN ${w}`);
+  if (dark) {
+    console.log('\ndark scheme:');
+    console.log('  ' + Object.entries(dark.tokens).map(([k, x]) => `${k} ${x}`).join('  '));
+    for (const c of dark.contrast) console.log(`  ${c.fg.padEnd(13)} on ${c.bg.padEnd(12)} ${String(c.ratio).padStart(6)}  ${contrastLabel(c.ratio)}`);
+  }
   console.log(`\nwrote ${['palette.json', 'tokens.css', 'swatches.svg', 'swatches.png'].map(p).join('\n      ')}`);
 });
 

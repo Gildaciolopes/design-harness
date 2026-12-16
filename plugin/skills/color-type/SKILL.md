@@ -18,6 +18,7 @@ Read `BRAND.md` first (archetype, adjectives, "never is", where it lives). Scrip
    - triad / rectangle / square — rich systems (illustration, product with categories).
    - **golden** — base H; accent = H − 137.5° with brightness 95; light = saturation × 0.382 and brightness 81; dark = brightness × 0.382.
 3. Generate: `node <scripts>/palette.mjs --base "#HEX" --mode golden|analogous|complementary|split|triad|tetrad|mono --name <brand> --out brand/color`
+   Output also includes a generated dark scheme (`dark-*` tokens with WCAG ratios, own palette tinted toward the hue, not an inversion): review it on the product before adopting; `--no-dark` skips it.
    Read the swatches PNG. Iterate base/mode until it feels like BRAND.md.
 4. **Allocate 60-30-10**: 60 background, 30 content/surfaces, 10 accent (CTA, focus). One accent. If everything is loud, nothing is.
    - Brand "ink + one signal color" (Bate Nota: ink #191A1C + yellow #FFC72C): `--scheme ink-accent --ink "#191A1C"` → 60 surface / 30 ink / 10 signal. Override anything with `--roles "60=surface,30=dark,10=primary"`.
