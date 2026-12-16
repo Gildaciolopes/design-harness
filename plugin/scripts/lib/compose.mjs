@@ -119,7 +119,9 @@ export function avatar(symbolSvg, { bg = '#000', scale = 0.62, nudge = 0, fg = n
 
 // Square app-icon tile: the drawn symbol optically centered in a full-bleed 100x100 square of `bg`,
 // its longest side = `scale` x the side. The platform mask (iOS rounded square, Android adaptive
-// circle) is applied by the caller. Android adaptive: keep scale <= 0.61 x 66/108 of the layer.
+// circle) is applied by the caller. `scale` is relative to this full-bleed square (the whole 108 dp
+// layer for Android), not to the visible mask. Android adaptive: longest side <= 66/108 ~ 61 % of the
+// 108 dp layer (the safe zone), i.e. scale <= 0.61.
 export function appIcon(symbolSvg, { bg = '#000', scale = 0.56, fg = null } = {}) {
   const p = fitOptical(symbolSvg, { cx: 50, cy: 50, size: 100 * scale });
   const inner = prefixIds(bodyOf(symbolSvg, fg), `ai${_uid++}-`);

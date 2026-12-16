@@ -122,7 +122,7 @@ cli(HELP, { strings: ['out'], defaults: { out: 'present.html' }, positionals: 1 
   const art = (o) => o.symbol ?? o.lockup; // symbol if any, else lockup for avatar-like use
 
   const render = {
-    big: (o) => `<div class="panel big">${o.symbol ? `<figure>${inline(o.symbol, { style: 'height:140px', cls: 'ink' })}<figcaption>${L.symbol}</figcaption></figure>` : ''}${o.lockup ? `<figure>${inline(o.lockup, { style: 'height:100px', cls: 'ink' })}<figcaption>${L.lockup}</figcaption></figure>` : ''}</div>`,
+    big: (o) => !o.symbol && !o.lockup ? none : `<div class="panel big">${o.symbol ? `<figure>${inline(o.symbol, { style: 'height:140px', cls: 'ink' })}<figcaption>${L.symbol}</figcaption></figure>` : ''}${o.lockup ? `<figure>${inline(o.lockup, { style: 'height:100px', cls: 'ink' })}<figcaption>${L.lockup}</figcaption></figure>` : ''}</div>`,
     whatsapp: (o) => {
       if (!o.symbol) return none;
       const av = avatar(o.symbol, { bg: brand, fg: fgBrand });
@@ -135,16 +135,17 @@ cli(HELP, { strings: ['out'], defaults: { out: 'present.html' }, positionals: 1 
     },
     header: (o) => {
       const l = o.lockup ?? o.symbol;
+      if (!l) return none;
       return `<div class="panel hdr"><div class="site"><span class="logo">${inline(l, { style: 'height:26px', color: ink })}</span><nav>${L.nav.map((n) => `<a>${esc(n)}</a>`).join('')}</nav><span class="cta" style="background:${brand};color:${fgBrand}">${esc(L.cta)}</span></div></div>`;
     },
-    dark: (o) => `<div class="panel" style="background:${ink}">${inline(o.lockup ?? o.symbol, { style: `height:${o.lockup ? 90 : 120}px`, color: canvas })}</div>`,
+    dark: (o) => !(o.lockup ?? o.symbol) ? none : `<div class="panel" style="background:${ink}">${inline(o.lockup ?? o.symbol, { style: `height:${o.lockup ? 90 : 120}px`, color: canvas })}</div>`,
     screens: (o) => (o.shots.length ? `<div class="panel shots">${o.shots.map((sh) => `<figure><img src="${sh.uri}" alt="${esc(sh.caption)}"><figcaption>${esc(sh.caption)}</figcaption></figure>`).join('')}</div>` : none),
     appicon: (o) => {
       if (!o.symbol) return none;
       const tile = (bg, fg, scale, shape, label, px = 60) => `<figure class="ai"><span class="ico ${shape}" style="width:${px}px;height:${px}px">${appIcon(o.symbol, { bg, fg, scale })}</span><figcaption>${label}</figcaption></figure>`;
       return `<div class="panel home">${tile(brand, fgBrand, 0.56, 'ios', L.iosLight)}${tile('#1c1c1e', brand, 0.56, 'ios', L.iosDark)}${tile('#2c2c2e', '#c7c7cc', 0.56, 'ios', L.iosTinted)}${tile(brand, fgBrand, 0.5, 'and', L.android)}${tile(brand, fgBrand, 0.56, 'ios', L.small, 29)}</div>`;
     },
-    brand: (o) => `<div class="panel" style="background:${brand}">${inline(o.lockup ?? o.symbol, { style: `height:${o.lockup ? 90 : 120}px`, color: fgBrand })}</div>`,
+    brand: (o) => !(o.lockup ?? o.symbol) ? none : `<div class="panel" style="background:${brand}">${inline(o.lockup ?? o.symbol, { style: `height:${o.lockup ? 90 : 120}px`, color: fgBrand })}</div>`,
   };
   const notes = { screens: L.screensNote, appicon: L.appiconNote, big: L.bigNote, whatsapp: L.waNote, sizes: L.sizesNote, header: L.headerNote, dark: L.darkNote, brand: L.brandNote };
 

@@ -52,7 +52,7 @@ Show the 3 sheets (greyscale first — color triggers taste debates), one line i
 ## Stage 5 — System & kit (after approval)
 1. Final geometry, small-size cut (`*-small.svg` simplified for ≤ 32 px), reversed version.
 2. Lockups with `lockup.mjs` (layered paths, no booleans — booleans on font outlines create holes/streaks):
-   - `--mode side`: symbol beside the name (safe default). Alignment is optical by default (body on the cap height); size the body to 1.0–1.2× the cap height with `--ratio`, then look. Rules: `references/construction.md` § Symbol beside the name. Centering in avatars and icons: § Centering a mark.
+   - `--mode side`: symbol beside the name (safe default). Alignment is optical by default (symbol's optical point on the cap-height middle; cap height from `--cap`, else the `data-cap-height` that `text-outline.mjs` writes, else a bbox-middle fallback with a WARN, and the method used is printed); size the body to 1.0–1.2× the cap height with `--ratio`, then look. Rules: `references/construction.md` § Symbol beside the name. Centering in avatars and icons: § Centering a mark.
    - `--mode inline`: **symbol replaces the first letter** when the symbol is a letter (Bate Nota: the B symbol, 1.3× cap height, + "ate Nota"). Avoids repeating the letter; check height/weight match.
    - `--mode stacked`: symbol above the name.
    Spacing in units of a logo element (e.g. height of the "a"). Cuts/shifts through letters via `svg-bool.mjs cut` only if the user validated the idea.

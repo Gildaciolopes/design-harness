@@ -6,7 +6,7 @@ import { shapesOf, boundsOfShapes, placeShapes, layer, svgDoc } from './lib/comp
 
 const HELP = `
 lockup.mjs --symbol s.svg --word w.svg --out out.svg [--mode side|inline|stacked] [--ratio 1.25] [--gap 0.38]
-           [--align center|baseline|line:<y_symbol>:<y_word>] [--color #hex]
+           [--align optical|center|baseline|line:<y_symbol>:<y_word>] [--cap N] [--color #hex]
            [--rest rest.svg --lsb N --rsb N --cap N]   (inline mode)
 
 Layered lockup, no booleans: <g fill=color><path id="symbol" fill-rule="evenodd"/><path id="wordmark"/></g>.
@@ -15,7 +15,9 @@ Word paths keep nonzero. Padding around the result = 12% of the word height.
             --align optical (default): the symbol's optical point (halfway between its drawn bbox center and
             its center of mass) sits on the middle of the cap height | center (bbox centers) | baseline
             (bottoms equal) | line:<ys>:<yw> (symbol y ys lands on word y yw, each in its own coordinates).
-            Size: pick --ratio so the symbol's BODY (not hangers, dots, antennas) is about 1.0-1.2x the cap
+            Cap height for optical, in word units (baseline y=0): --cap N, else the data-cap-height that
+            text-outline.mjs writes on its SVG (font OS/2 sCapHeight), else the bbox middle with a WARN.
+            The method used is printed. Size: pick --ratio so the symbol's BODY (not hangers, dots, antennas) is about 1.0-1.2x the cap
             height; the output prints both. Then look at the render.
   stacked   symbol centered above the word, symbol height = ratio x word height, gap x word height below it.
   inline    symbol replaces the first letter. --rest is the word WITHOUT its first letter (text-outline.mjs
@@ -27,6 +29,19 @@ Exit: 0 ok, 1 usage error, 2 crash.
 
 const num = (v, name) => { const n = Number(v); if (!Number.isFinite(n)) throw new UsageError(`--${name} must be a number`); return n; };
 
+// a stroke only counts when painted: stroke attr/style not none/transparent, or a positive stroke-width next to one
+function paintedStroke(src) {
+  const bad = (v) => v != null && !/^\s*(none|transparent)\s*$/i.test(v);
+  for (const m of src.matchAll(/<[a-zA-Z][^>]*>/g)) {
+    const tag = m[0];
+    const style = (tag.match(/\bstyle\s*=\s*"([^"]*)"/) ?? [])[1] ?? '';
+    const attr = (tag.replace(/\bstyle\s*=\s*"[^"]*"/, '').match(/\bstroke\s*=\s*"([^"]*)"/) ?? [])[1];
+    const st = (style.match(/(?:^|;)\s*stroke\s*:\s*([^;]+)/) ?? [])[1];
+    if (bad(st) || (st == null && bad(attr))) return true;
+  }
+  return false;
+}
+
 cli(HELP, { strings: ['symbol', 'word', 'out', 'mode', 'ratio', 'gap', 'align', 'color', 'rest', 'lsb', 'rsb', 'cap'],
   defaults: { mode: 'side', ratio: '1.25', gap: '0.38', align: 'optical', color: 'currentColor', out: 'lockup.svg' } }, ({ flags }) => {
   const warn = (m) => console.error(`warn: ${m}`);
@@ -37,7 +52,7 @@ cli(HELP, { strings: ['symbol', 'word', 'out', 'mode', 'ratio', 'gap', 'align', 
   if (!(ratio > 0)) throw new UsageError('--ratio must be > 0');
   const symSrc = readSvg(flags.symbol);
   // lockups are built from fills: a stroke-only path would come out as a filled blob
-  if (/\bstroke-width\s*[=:]/.test(symSrc) || /\bstroke\s*=\s*"(?!none)[^"]+"/.test(symSrc))
+  if (paintedStroke(symSrc))
     throw new UsageError('symbol uses strokes: outline them into filled paths first (logo-svg: fills, not strokes); a stroked arc would turn into a solid shape here');
   const sym = shapesOf(symSrc, warn);
   if (!sym.length) throw new UsageError('no drawable shapes in symbol');
@@ -68,10 +83,19 @@ cli(HELP, { strings: ['symbol', 'word', 'out', 'mode', 'ratio', 'gap', 'align', 
       const x = 0, wx = x + symW + gap * wh;
       let symTop;
       const al = flags.align;
-      // word cap band: text-outline.mjs puts the baseline at y=0, so the cap middle is wb.y/2;
-      // other word files fall back to the bbox middle.
-      const baselineAt0 = Math.abs(wb.bottom) <= 0.05 * wh;
-      const capMid = baselineAt0 ? wb.y / 2 : wb.cy;
+      // cap middle (optical): --cap, else data-cap-height from text-outline.mjs, else bbox middle (WARN).
+      // Baseline is y=0 in text-outline words, so the cap middle is -cap/2 in y-down coordinates.
+      let capMid = wb.cy, capMethod = 'bbox middle';
+      if (al === 'optical') {
+        const wsrc = readSvg(flags.word);
+        const metaCap = Number((wsrc.match(/data-cap-height="([\d.]+)"/) ?? [])[1]);
+        const capFlag = flags.cap != null ? num(flags.cap, 'cap') : null;
+        if (capFlag != null && !(capFlag > 0)) throw new UsageError('--cap must be > 0');
+        if (capFlag) { capMid = -capFlag / 2; capMethod = `--cap ${capFlag} (baseline y=0)`; }
+        else if (metaCap > 0) { capMid = -metaCap / 2; capMethod = `data-cap-height ${metaCap} from text-outline (baseline y=0)`; }
+        else warn('optical align: no --cap and no data-cap-height in the word file; falling back to the word bbox middle (descenders/ascenders skew it). Pass --cap <cap height in word units>.');
+        console.log(`optical cap middle: ${capMethod}`);
+      }
       if (al === 'optical') {
         // optical point of the drawn symbol (halfway bbox center / center of mass, measured from
         // pixels) on the cap-height middle: a light appendage (hanger, dot, antenna) no longer

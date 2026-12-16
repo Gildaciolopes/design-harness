@@ -20,7 +20,7 @@ Speak the user's language; ask questions in plain words ("the bar at the bottom"
    - Flutter: `pubspec.yaml`.
    - No code yet: ask which platforms ship first (iOS, Android, both) and recommend a stack only if asked.
    - Several stacks for one product (e.g. native iOS + native Android): one design for all. Comp the directions once as stack-neutral HTML (§3), keep shared behavior in one spec with shared test fixtures, then port the approved screen per stack with that stack's idioms (§4).
-   - Toolchain before the first build: Xcode and a booted simulator (`xcrun simctl list devices available`); for Android a JDK the project's Gradle supports (AGP 8.x needs JDK 17–21; the JDK bundled with a recent Android Studio may be newer and fail), `ANDROID_HOME`, an emulator image. Say what is missing instead of designing blind.
+   - Toolchain before the first build: Xcode and a booted simulator (`xcrun simctl list devices available`); for Android a JDK the project's Gradle supports (check the AGP release notes for the JDKs it supports; the JDK bundled with a recent Android Studio may be newer than that and fail), `ANDROID_HOME`, an emulator image. Say what is missing instead of designing blind.
 4. Inventory existing screens (screenshots, Figma links, the running app). Evidence, not decision: ask what stays.
 5. Real content: real names, real numbers, real empty states. No lorem ipsum, no fake stats.
 
@@ -33,7 +33,7 @@ DESIGN.md is the source; write the theme once, in the project's own idiom, and u
 | SwiftUI / UIKit | Color sets in the asset catalog (light + dark appearances), a `Theme` with spacing/radius constants, text styles mapped to Dynamic Type (SwiftUI: `.font(.body)`, or `Font.custom(_:size:relativeTo:)` for brand fonts; UIKit: `UIFontMetrics(forTextStyle:).scaledFont(for:)` with `adjustsFontForContentSizeCategory = true`) |
 | Compose | `MaterialTheme` (`ColorScheme` light/dark from the palette, `Typography`, `Shapes`), spacing in a `CompositionLocal` or object |
 | React Native / Expo | one `theme.ts` (colors per scheme via `useColorScheme`, spacing, radius, type scale), consumed by a styled wrapper or `StyleSheet` |
-| Flutter | `ThemeData` + `ColorScheme` (light/dark), `TextTheme`, `ThemeExtension` for brand-only tokens. Flutter 3.47+ deprecates `package:flutter/material.dart` in favour of `package:material_ui/material_ui.dart`: follow what `flutter analyze` says for the installed SDK |
+| Flutter | `ThemeData` + `ColorScheme` (light/dark), `TextTheme`, `ThemeExtension` for brand-only tokens. as of the Corredor test (Dec 2026) newer Flutter SDKs flagged `package:flutter/material.dart` as deprecated in favour of `material_ui`: check `flutter analyze` and the changelog for the installed SDK |
 
 - Keep the semantic roles from DESIGN.md (`primary`, `surface`, `on-surface`…), never raw hex in screens.
 - Dark mode is a second palette, not an inverted one. `palette.mjs` builds the light roles and ramps; derive the dark roles from the ramps (canvas ≈ neutral 950, surface one step up, text ≈ neutral 50–100, brand color lifted in OKLCH lightness until it passes on the dark canvas), compute every pair's WCAG contrast, add a `dark-surface-raised` one step above `dark-surface` for rows inside sheets and dialogs (a dark sheet the same tone as the canvas disappears behind its dim), write them as `dark-*` tokens with the ratios in comments, then `npx -y @google/design.md@latest lint DESIGN.md`.
@@ -45,7 +45,7 @@ DESIGN.md is the source; write the theme once, in the project's own idiom, and u
 Pick the screen that carries the product (usually home or the core action, not the login). Build 3 directions of that one screen with real content:
 
 - **Usable first.** All 3 start from the platform's own pattern for the task (a list app starts from Reminders / Google Keep / Google Tasks rows; a finance app from Wallet-style rows) and differ in *task structure*: where adding lives, how done items leave, what is in thumb reach, what the summary shows. Never let a brand metaphor become the layout or the controls (Corredor 2026-12: aisle-sign plates, a receipt layout and a one-aisle-at-a-time flow were all rejected as hard to use, understand and read). The brand lives in the app icon, the title face, one main color, empty states and motion. Usable first does not mean plain: each direction must also look finished and attractive (grouping on surfaces, spacing rhythm, one icon style, a title with presence); the owner picks on looks as much as on use, so never recommend on UX scores alone.
-- Readability floor on every comp: body ≥ 17 pt, secondary ≥ 15 pt, sentence case for labels (no ALL-CAPS display type on content), secondary text ≥ 4.5:1, nothing decorative between a name and its value.
+- Readability floor on every comp: body ≥ 17 pt iOS / 16 sp Android, secondary ≥ 15 pt / 14 sp, sentence case for labels (no ALL-CAPS display type on content), secondary text ≥ 4.5:1, nothing decorative between a name and its value.
 - Five-second test per direction before showing: from the PNG alone, write what the screen is for, how to add, how to mark done, what happens after. Any answer that needs explaining sends the direction back.
 - Each differs in structure and idea, not in color swap; each has a one-line principle ("the list IS the product: big type, no cards").
 - Fastest faithful comp: SwiftUI `#Preview` / Compose `@Preview` / Expo screen when the project runs; otherwise a 390×844 HTML comp per direction rendered with `page-shot.mjs` (mobile shot), clearly labeled as a comp.
@@ -79,7 +79,6 @@ On top of `anti-ai-look.md`, an app screen fails review when it has:
 ## 6. QA gates (every round)
 
 Before the first run of a stack, read `references/stack-notes.md` (accessibility-size bars, icon checks, driving states without taps, per-stack traps).
-
 
 - Screenshots from the simulator/emulator, then `Read` the PNGs: iOS `xcrun simctl io booted screenshot shot.png`; Android `adb exec-out screencap -p > shot.png`; Expo/RN also runs on these; previews count when the app does not run yet.
 - Light and dark; largest accessibility text size; smallest supported device (e.g. iPhone SE width) and a large one.
