@@ -1,5 +1,7 @@
 // Shared SVG helpers: reading, mono recolor, id prefixing, bbox, resvg rendering.
-import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { UsageError } from './cli.mjs';
 
@@ -142,4 +144,50 @@ export function estimateBBox(svg) {
   if (!pts.length) return null;
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
   return { minX: Math.min(...xs), minY: Math.min(...ys), maxX: Math.max(...xs), maxY: Math.max(...ys) };
+}
+
+// ---- measuring the drawn artwork (not the viewBox) ----
+// Renders the SVG with resvg and reads its alpha channel through ImageMagick, so it works for any
+// SVG (strokes, evenodd holes, transforms). Returns, in viewBox units:
+//   bbox      tight box of the painted pixels
+//   centroid  alpha-weighted center of mass (where the eye feels the weight)
+//   optical   the point to center on: halfway between bbox center and centroid. Pure bbox centering
+//             makes a "C" or a symbol with a light appendage (a hanger, a dot) look off; pure mass
+//             centering over-corrects. Halfway is the usual optical compromise; check the render.
+const _measureCache = new Map();
+export function measureArt(svg, { px = 512 } = {}) {
+  if (_measureCache.has(svg)) return _measureCache.get(svg);
+  const vb = parseViewBox(svg);
+  if (!vb) throw new UsageError('measureArt needs an SVG with a viewBox');
+  const dir = mkdtempSync(join(tmpdir(), 'measure-'));
+  try {
+    const f = join(dir, 'a.svg'), png = join(dir, 'a.png');
+    writeFileSync(f, svg);
+    const w = px, h = Math.max(1, Math.round((px * vb[3]) / vb[2]));
+    run('resvg', ['-w', String(w), '-h', String(h), f, png], { timeout: 20000 });
+    const raw = execFileSync('magick', [png, '-alpha', 'extract', '-depth', '8', 'gray:-'], { env: ENV, maxBuffer: 64 * 1024 * 1024 });
+    let sum = 0, sx = 0, sy = 0, x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const a = raw[y * w + x];
+      if (a < 8) continue;
+      sum += a; sx += a * (x + 0.5); sy += a * (y + 0.5);
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    if (!sum) throw new UsageError('measureArt: the SVG paints nothing');
+    const kx = vb[2] / w, ky = vb[3] / h;
+    const bbox = { x: vb[0] + x0 * kx, y: vb[1] + y0 * ky, w: (x1 - x0 + 1) * kx, h: (y1 - y0 + 1) * ky };
+    const centroid = { x: vb[0] + (sx / sum) * kx, y: vb[1] + (sy / sum) * ky };
+    const bc = { x: bbox.x + bbox.w / 2, y: bbox.y + bbox.h / 2 };
+    const out = { vb, bbox, centroid, optical: { x: (bc.x + centroid.x) / 2, y: (bc.y + centroid.y) / 2 } };
+    _measureCache.set(svg, out);
+    return out;
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+// Placement of an artwork inside a box: scale so the drawn bbox's longest side = `size`, and put the
+// optical point at (cx, cy). Returns x/y/width/height for a nested <svg viewBox="vb">.
+export function fitOptical(svg, { cx, cy, size }) {
+  const m = measureArt(svg);
+  const s = size / Math.max(m.bbox.w, m.bbox.h);
+  return { x: cx - (m.optical.x - m.vb[0]) * s, y: cy - (m.optical.y - m.vb[1]) * s, width: m.vb[2] * s, height: m.vb[3] * s, vb: m.vb, m };
 }

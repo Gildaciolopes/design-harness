@@ -42,8 +42,23 @@
 - Trace a real-world artifact (coffee ring, brush stroke, torn edge) as the index; keep its irregularity at large sizes, provide a simplified small-size cut.
 - Raster source → `potrace` (B&W) or `vtracer` (color) → simplify path → align to grid where it matters.
 
+## Centering a mark (avatar, app icon, favicon, any container)
+Center the DRAWN artwork, never the viewBox: a symbol drawn off-center in its canvas, or with empty margin on one side, lands off-center when you center the file.
+1. Measure the painted pixels: tight bbox + center of mass (`measureArt` in `scripts/lib/svg.mjs`; `fitOptical` places it). `present.mjs`, `test-sheet.mjs` and the `avatar`/`appIcon` helpers already do this.
+2. Center on the optical point = halfway between the bbox center and the center of mass. Bbox alone leaves a C looking pushed toward its opening and a hanging sign looking low (the light hanger inflates the bbox); mass alone over-corrects.
+3. Size by the drawn bbox's longest side: ~60–62 % of a circle's diameter, ~56 % of an iOS icon tile, longest side ≤ 66/108 ≈ 61 % of the 108 dp Android adaptive layer (the safe zone). `scale` in `appIcon` is the share of the full-bleed square side (the whole layer), not of the visible mask.
+4. No blanket nudges. A fixed "3 % left" fixed one letter B once and shifted every other mark; nudge only after looking at the render, per mark, and write down why.
+5. Check: render the avatar row and the app-icon context, look at it in a circle and a rounded square, and at 24 px.
+
+## Symbol beside the name (side lockup)
+- Height: the symbol's BODY (plate, letter, main shape, not hangers, dots or antennas) ≈ 1.0–1.2 × the cap height. `lockup.mjs --ratio` sizes the whole drawn symbol, so a mark with a light appendage needs a higher ratio (the hanging sign: body = cap height at `--ratio 1.45`).
+- Vertical: `lockup.mjs --align optical` (default) puts the symbol's optical point on the middle of the cap height (baseline y=0 in `text-outline.mjs` words). The cap height comes from `--cap <h>` (word units), else the `data-cap-height` attribute `text-outline.mjs` writes from the font's OS/2 `sCapHeight`, else the word's bbox middle with a printed WARN (descenders and ascenders skew it, so pass `--cap`); the script prints which method it used. For a symbol whose body has flat top and bottom edges, check that they meet the cap line and the baseline; if they miss by more than ~2 % of the cap height, adjust `--ratio` or use `--align line:<y_symbol>:<y_word>`.
+- Gap: about the width of the word's first letter's stem × 2–3 (default `--gap 0.38` × word height); round letters next to the symbol need less.
+- Strokes must be outlined first: `lockup.mjs` refuses stroked symbols (they would fill into blobs).
+- Check: render at 700 px wide and at header size (~26 px tall) and look at the cap line and baseline with a ruler in your head; the user sees a misalignment of 2 px.
+
 ## Containers / app icons
-- Rounded square radius ≈ 22 % (`rx=56` on 256). Symbol ≈ 60–70 % of container, optically centered.
+- Rounded square radius ≈ 22 % (`rx=56` on 256). Symbol ≈ 56–62 % of container by its drawn bbox, optically centered (see Centering above).
 - A rounded shape inset in the container near its corner (inner badge, frame, plate) is concentric: inner radius = container radius − inset, never the same radius as the container.
 
 ## Avoid in masters

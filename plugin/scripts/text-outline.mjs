@@ -39,9 +39,12 @@ cli(HELP, { strings: ['font', 'text', 'size', 'tracking', 'out'], defaults: { si
   const pad = size * 0.06;
   const f = (n) => +n.toFixed(2);
   const vb = [bb.x1 - pad, bb.y1 - pad, bb.x2 - bb.x1 + 2 * pad, bb.y2 - bb.y1 + 2 * pad].map(f);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}"><path fill="currentColor" d="${path.toPathData(2)}"/></svg>\n`;
+  const capUnits = font.tables.os2?.sCapHeight;
+  const capH = capUnits > 0 ? f(capUnits * scale) : null; // lockup.mjs --align optical reads this
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}"${capH ? ` data-cap-height="${capH}"` : ''}><path fill="currentColor" d="${path.toPathData(2)}"/></svg>\n`;
   writeFileSync(flags.out, svg);
   console.log(`wrote ${flags.out}`);
   console.log(`advance width: ${f(advance)} (${f(advance / size)} em)`);
   console.log(`bbox: x ${f(bb.x1)}..${f(bb.x2)}  y ${f(bb.y1)}..${f(bb.y2)}  (${f(bb.x2 - bb.x1)} x ${f(bb.y2 - bb.y1)}, baseline y=0)`);
+  if (capH) console.log(`cap height: ${capH} (data-cap-height on the svg)`);
 });

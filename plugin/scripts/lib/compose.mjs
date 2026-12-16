@@ -1,7 +1,7 @@
 // Shared SVG composition helpers: paper.js geometry on plain path data, layer builders, avatar.
 // paper runs in plain node (no jsdom): paper.setup([w, h]) is enough for path math.
 import { createRequire } from 'node:module';
-import { parseAttrs, rootTag, innerMarkup, parseViewBox, mono, prefixIds } from './svg.mjs';
+import { parseAttrs, rootTag, innerMarkup, parseViewBox, mono, prefixIds, fitOptical } from './svg.mjs';
 
 const require = createRequire(import.meta.url);
 let _paper = null;
@@ -107,13 +107,24 @@ export function bodyOf(svg, color) {
 }
 
 let _uid = 0;
-// Circular avatar: `symbolSvg` scaled into a 100x100 disc of color `bg`.
-// scale = share of the diameter the symbol box occupies; nudge = x shift in avatar units (negative = left).
-export function avatar(symbolSvg, { bg = '#000', scale = 0.71, nudge = 0, fg = null, nudgeY = 0 } = {}) {
-  const vb = parseViewBox(symbolSvg) ?? [0, 0, 100, 100];
-  const size = 100 * scale;
-  const x = 50 - size / 2 + nudge, y = 50 - size / 2 + nudgeY;
+// Circular avatar: the DRAWN symbol (measured, not its viewBox) scaled so its longest side is
+// `scale` x the diameter, optically centered (see measureArt). nudge / nudgeY are extra manual
+// shifts in avatar units (0 by default: measure first, nudge only after looking at the render).
+export function avatar(symbolSvg, { bg = '#000', scale = 0.62, nudge = 0, fg = null, nudgeY = 0 } = {}) {
+  const p = fitOptical(symbolSvg, { cx: 50 + nudge, cy: 50 + nudgeY, size: 100 * scale });
   const inner = prefixIds(bodyOf(symbolSvg, fg), `av${_uid++}-`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="${bg}"/>` +
-    `<svg x="${r2(x)}" y="${r2(y)}" width="${r2(size)}" height="${r2(size)}" viewBox="${vb.join(' ')}">${inner}</svg></svg>`;
+    `<svg x="${r2(p.x)}" y="${r2(p.y)}" width="${r2(p.width)}" height="${r2(p.height)}" viewBox="${p.vb.join(' ')}" overflow="visible">${inner}</svg></svg>`;
+}
+
+// Square app-icon tile: the drawn symbol optically centered in a full-bleed 100x100 square of `bg`,
+// its longest side = `scale` x the side. The platform mask (iOS rounded square, Android adaptive
+// circle) is applied by the caller. `scale` is relative to this full-bleed square (the whole 108 dp
+// layer for Android), not to the visible mask. Android adaptive: longest side <= 66/108 ~ 61 % of the
+// 108 dp layer (the safe zone), i.e. scale <= 0.61.
+export function appIcon(symbolSvg, { bg = '#000', scale = 0.56, fg = null } = {}) {
+  const p = fitOptical(symbolSvg, { cx: 50, cy: 50, size: 100 * scale });
+  const inner = prefixIds(bodyOf(symbolSvg, fg), `ai${_uid++}-`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${bg}"/>` +
+    `<svg x="${r2(p.x)}" y="${r2(p.y)}" width="${r2(p.width)}" height="${r2(p.height)}" viewBox="${p.vb.join(' ')}" overflow="visible">${inner}</svg></svg>`;
 }
