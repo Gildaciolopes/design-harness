@@ -100,6 +100,7 @@ Before the first run of a stack, read `references/stack-notes.md` (accessibility
 - Nested radii: for each card/button/image pair near a corner with gap ≤ 24, `r_inner = max(0, r_outer − gap)` (±1), gap = padding + border; exemptions per `../color-type/SKILL.md` § Nested radii.
 - **Interaction gate**: any swipe, long-press, undo, drag, prompt or multi-step flow must be exercised by Maestro flows (from `templates/maestro/`) on every target stack, iOS simulator and Android emulator. Screenshots alone do not count for interactions. Agree the accessibility-label contract in the screen spec first; traps in `references/stack-notes.md` § Interaction QA with Maestro. Put a flow × stack × platform pass/fail table in the delivery report.
 - Project checks: build, typecheck, tests. Fix before showing.
+- Several stacks: after capturing `<shots>/<stack>/<screen>-<variant>.png`, build the comparison grid with `present.mjs --stacks <shots> [--comps <dir>]` (missing cells are flagged) instead of assembling it by hand.
 
 ## 7. Delivery
 

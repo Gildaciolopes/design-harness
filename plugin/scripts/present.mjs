@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 import { cli, UsageError } from './lib/cli.mjs';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { dirname, resolve, extname } from 'node:path';
+import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, mkdtempSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { dirname, resolve, extname, join, basename } from 'node:path';
 import { readSvg, parseViewBox, mono, prefixIds } from './lib/svg.mjs';
 import { avatar, appIcon, bodyOf } from './lib/compose.mjs';
 
 const HELP = `
 present.mjs <config.json> [--out page.html]
+present.mjs --stacks <shotsDir> [config.json] [--comps <dir>] [--screens list,edit] [--width 360] [--out page.html]
 
 Builds a self-contained comparison page so a non-designer can pick an option by looking.
 Config JSON:
@@ -24,6 +27,14 @@ Contexts: big (symbol and lockup), whatsapp (chat-list row, round avatar), sizes
           screens (UI directions: each option's "screens": [{ "src": "a-light.png", "caption": "Claro" }, ...]
           shown side by side at phone height; PNG/JPG/WebP embedded. Use contexts ["screens"] alone for app
           or page directions).
+--stacks: cross-stack comparison grid from real screenshots. <shotsDir>/<stack>/<screen>-<variant>.png
+  (stacks: swiftui, uikit, compose, flutter, expo, rn; others are added after these). Rows = screen-variant,
+  columns = stack; files prefixed android- are the Android run of a cross-platform stack and get their own column
+  ("Flutter · Android"). Missing cells show an explicit "missing" placeholder. --comps <dir> adds a first column
+  with the approved comp, read from <dir>/<screen>-<variant>.png (a dir with only HTML comps is skipped with a
+  warning). --screens keeps only those screens (the part before the first "-"). Optional config.json gives
+  title, lead, ask, lang, brandColor, ink, canvas, fontFaces (all optional; defaults apply).
+  Images are downscaled to --width px (default 360) with ImageMagick when available, else embedded as is.
 An option needs a symbol and/or a lockup; contexts that need a missing one are skipped for that option.
 Font files are embedded as base64, SVGs inline, so the page is a single file. Paths are relative to the cwd
 (or to the config file). Default --out: ./present.html
@@ -67,8 +78,173 @@ function inline(svg, { color = null, cls = '', style = '' } = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" class="${cls}" style="${style}" role="img" aria-hidden="true">${inner}</svg>`;
 }
 
-cli(HELP, { strings: ['out'], defaults: { out: 'present.html' }, positionals: 1 }, ({ flags, pos }) => {
+const STACK_ORDER = ['swiftui', 'uikit', 'compose', 'flutter', 'expo', 'rn'];
+const STACK_NAME = { swiftui: 'SwiftUI', uikit: 'UIKit', compose: 'Jetpack Compose', flutter: 'Flutter', expo: 'Expo', rn: 'React Native' };
+const VARIANT_ORDER = ['light', 'dark', 'xxl'];
+const LABEL = {
+  pt: { list: 'Lista', lists: 'Listas', edit: 'Editar', adding: 'Adicionando', finish: 'Compra concluída', light: 'claro', dark: 'escuro', xxl: 'texto máximo', 'cart-open': 'carrinho aberto' },
+  en: { list: 'List', lists: 'Lists', edit: 'Edit', adding: 'Adding', finish: 'Purchase done', light: 'light', dark: 'dark', xxl: 'max text', 'cart-open': 'cart open' },
+};
+const ST = {
+  pt: { title: 'Comparação entre versões', lead: 'Capturas dos apps de verdade, lado a lado, tela por tela.', ask: 'O que você mudaria?', grid: 'Tela por tela', note: 'Cada linha é uma tela; cada coluna, uma versão do app.', comp: 'Aprovado', missing: 'faltando', screen: 'Tela' },
+  en: { title: 'Cross-stack comparison', lead: 'Real app screenshots, side by side, screen by screen.', ask: 'What would you change?', grid: 'Screen by screen', note: 'Each row is a screen; each column, a build of the app.', comp: 'Approved', missing: 'missing', screen: 'Screen' },
+};
+const IMG = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+const imgFiles = (d) => readdirSync(d).filter((f) => IMG[extname(f).toLowerCase()]);
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Downscale with ImageMagick when present (phone shots are ~1200 px wide; the page shows them ~200 px).
+function shrinker(width) {
+  let ok = false;
+  try { execFileSync('magick', ['-version'], { stdio: 'ignore' }); ok = true; } catch { /* no magick: embed as is */ }
+  const tmp = ok ? mkdtempSync(join(tmpdir(), 'present-')) : null;
+  let n = 0;
+  const read = (p) => {
+    const mime = IMG[extname(p).toLowerCase()];
+    if (!ok) return { mime, buf: readFileSync(p) };
+    const out = join(tmp, `${n++}.png`);
+    try { execFileSync('magick', [p, '-resize', `${width}x>`, '-strip', '-colors', '256', out], { stdio: 'ignore' }); return { mime: 'image/png', buf: readFileSync(out) }; } catch { return { mime, buf: readFileSync(p) }; }
+  };
+  return { read, ok, done: () => tmp && rmSync(tmp, { recursive: true, force: true }) };
+}
+
+function stacksMode(flags, cfg, cfgDir) {
+  const lang = cfg.lang ?? 'en';
+  const L = ST[lang], LB = LABEL[lang];
+  if (!L) throw new UsageError('lang must be en or pt');
+  const root = resolve(flags.stacks);
+  if (!existsSync(root) || !statSync(root).isDirectory()) throw new UsageError(`shots dir not found: ${flags.stacks}`);
+  const width = Number(flags.width ?? 360);
+  if (!(width > 0)) throw new UsageError('--width must be a positive number');
+  const only = flags.screens ? flags.screens.split(',').map((x) => x.trim()).filter(Boolean) : null;
+  const screenOf = (key) => key.split('-')[0];
+
+  // columns: stack dirs (known order first); android- files split into their own column
+  const dirs = readdirSync(root).filter((d) => statSync(join(root, d)).isDirectory() && !d.startsWith('_') && imgFiles(join(root, d)).length);
+  dirs.sort((a, b) => { const ia = STACK_ORDER.indexOf(a), ib = STACK_ORDER.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); });
+  if (!dirs.length) throw new UsageError(`no <stack>/*.png folders in ${flags.stacks}`);
+  const cols = [];
+  for (const d of dirs) {
+    const base = STACK_NAME[d] ?? d;
+    const main = new Map(), and = new Map();
+    for (const f of imgFiles(join(root, d))) {
+      const stem = basename(f, extname(f));
+      if (stem.startsWith('android-')) and.set(stem.slice(8), join(root, d, f)); else main.set(stem, join(root, d, f));
+    }
+    if (main.size) cols.push({ name: base, files: main });
+    if (and.size) cols.push({ name: `${base} · Android`, files: and });
+  }
+
+  // optional comp column (image comps only; HTML comps are skipped)
+  let comps = null;
+  if (flags.comps) {
+    const cd = resolve(flags.comps);
+    if (!existsSync(cd)) throw new UsageError(`comps dir not found: ${flags.comps}`);
+    const files = imgFiles(cd);
+    if (files.length) comps = new Map(files.map((f) => [basename(f, extname(f)), join(cd, f)]));
+    else console.error(`warning: no image comps in ${flags.comps} (HTML comps need a screenshot first); comp column skipped`);
+  }
+
+  // rows: screen order = --screens order, else first seen; variants light, dark, xxl, then the rest
+  const keys = [...new Set(cols.flatMap((c) => [...c.files.keys()]))];
+  const rows = keys.filter((k) => !only || only.includes(screenOf(k)));
+  if (!rows.length) throw new UsageError(`--screens matched nothing (${(only ?? []).join(', ')})`);
+  const vIdx = (k) => { const v = k.split('-').slice(1).join('-'); const i = VARIANT_ORDER.indexOf(v); return i < 0 ? (v ? 50 : -1) : i; };
+  const sIdx = (k) => (only ? only.indexOf(screenOf(k)) : 0);
+  const seen = keys.map(screenOf);
+  rows.sort((a, b) => sIdx(a) - sIdx(b) || seen.indexOf(screenOf(a)) - seen.indexOf(screenOf(b)) || vIdx(a) - vIdx(b) || a.localeCompare(b));
+  const rowLabel = (k) => { const [s, ...v] = k.split('-'); const vv = v.join('-'); return { screen: LB[s] ?? cap(s), variant: vv ? (LB[vv] ?? vv) : '' }; };
+
+  const sh = shrinker(width);
+  let missing = 0;
+  const img = (p, alt) => { const { mime, buf } = sh.read(p); return `<img src="data:${mime};base64,${buf.toString('base64')}" alt="${esc(alt)}">`; };
+  const cell = (map, k, alt) => { const p = map.get(k); if (p) return `<td>${img(p, alt)}</td>`; missing++; return `<td><div class="miss"><b>${L.missing}</b><span>${esc(alt)}</span></div></td>`; };
+
+  const brand = cfg.brandColor ?? '#2563D9', ink = cfg.ink ?? '#16202E', canvas = cfg.canvas ?? '#F4F6FA';
+  for (const [k, v] of [['brandColor', brand], ['ink', ink], ['canvas', canvas]]) if (!HEX.test(v)) throw new UsageError(`config.${k} must be a #hex color`);
+  const MIMEF = { '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff': 'font/woff', '.woff2': 'font/woff2' };
+  const faces = (cfg.fontFaces ?? []).map((f) => {
+    let src = f.src;
+    if (!/^(https?:|data:)/.test(src)) {
+      const p = [src, resolve(cfgDir, src)].find((x) => existsSync(x));
+      if (!p) throw new UsageError(`font not found: ${src}`);
+      src = `data:${MIMEF[extname(p).toLowerCase()] ?? 'font/ttf'};base64,${readFileSync(p).toString('base64')}`;
+    }
+    return `@font-face{font-family:"${esc(f.family)}";src:url("${src}");font-weight:${f.weight ?? 400};font-display:swap}`;
+  }).join('\n');
+  const fam = cfg.fontFaces?.[0]?.family;
+  const fontStack = `${fam ? `"${esc(fam)}",` : ''}system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
+  const fgBrand = onColor(brand, ink, canvas);
+  const w = Math.min(width, 200);
+
+  const head = `<tr><th class="rowh">${L.screen}</th>${comps ? `<th><span class="badge">&#10003;</span>${L.comp}</th>` : ''}${cols.map((c, i) => `<th><span class="badge">${i + 1}</span>${esc(c.name)}</th>`).join('')}</tr>`;
+  const body = rows.map((k) => {
+    const r = rowLabel(k);
+    const alt = `${r.screen} ${r.variant}`.trim();
+    return `<tr><th class="rowh" scope="row"><b>${esc(r.screen)}</b>${r.variant ? `<span>${esc(r.variant)}</span>` : ''}</th>${comps ? cell(comps, k, alt) : ''}${cols.map((c) => cell(c.files, k, `${c.name}: ${alt}`)).join('')}</tr>`;
+  }).join('\n');
+  sh.done();
+
+  const html = `<!doctype html>
+<html lang="${lang === 'en' ? 'en' : 'pt-BR'}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(cfg.title ?? L.title)}</title>
+<style>
+${faces}
+:root{--brand:${brand};--ink:${ink};--canvas:${canvas};--line:color-mix(in srgb,${ink} 14%,${canvas});--soft:color-mix(in srgb,${ink} 6%,${canvas});--mute:color-mix(in srgb,${ink} 62%,${canvas})}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:${fontStack};line-height:1.5}
+main{max-width:1240px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 12px}
+.lead{font-size:18px;color:var(--mute);max-width:62ch;margin:0 0 8px}
+section{margin-top:48px}
+h2{font-size:22px;margin:0 0 4px}
+.note{margin:0 0 16px;color:var(--mute);font-size:15px}
+.wrap{container-type:inline-size;overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--canvas)}
+table{border-collapse:separate;border-spacing:0;min-width:100%}
+th,td{padding:12px;text-align:center;vertical-align:top;border-bottom:1px solid var(--line)}
+tr:last-child>*{border-bottom:0}
+thead th{background:var(--canvas);font-size:14px;white-space:nowrap}
+.badge{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--canvas);font-weight:700;font-size:13px;margin-right:8px;vertical-align:middle}
+.rowh{position:sticky;left:0;background:var(--soft);text-align:left;min-width:110px;z-index:2;font-weight:400}
+.rowh b{display:block}.rowh span{display:block;font-size:13px;color:var(--mute)}
+td img{display:block;width:var(--cw);max-width:none;height:auto;border-radius:14px;border:1px solid var(--line)}
+.miss{width:var(--cw);aspect-ratio:1206/2622;border:2px dashed #c0392b;border-radius:14px;background:repeating-linear-gradient(45deg,transparent 0 10px,color-mix(in srgb,#c0392b 8%,transparent) 10px 20px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;color:#c0392b;font-size:12px}
+.miss b{font-size:15px;text-transform:uppercase;letter-spacing:.06em}
+.ask{margin-top:56px;border:2px solid var(--ink);border-radius:16px;padding:24px;background:var(--brand);color:${fgBrand}}
+.ask h2{margin:0 0 8px}
+.ask p{margin:0;font-size:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>${esc(cfg.title ?? L.title)}</h1>
+<p class="lead">${esc(cfg.lead ?? L.lead)}</p>
+<section><h2>${L.grid}</h2><p class="note">${L.note}</p><div class="wrap"><table style="--cw:clamp(150px, calc((100cqw - 140px) / ${cols.length + (comps ? 1 : 0)} - 26px), ${w}px)"><thead>${head}</thead><tbody>
+${body}
+</tbody></table></div></section>
+<div class="ask"><h2>${L.ask}</h2>${cfg.ask ? `<p>${esc(cfg.ask)}</p>` : ''}</div>
+</main>
+</body>
+</html>
+`;
+  writeFileSync(flags.out, html);
+  console.log(`wrote ${flags.out} (${cols.length} columns${comps ? ' + comps' : ''}, ${rows.length} rows, ${missing} missing, ${(html.length / 1024).toFixed(0)} KB${sh.ok ? '' : ', images not downscaled: no ImageMagick'})`);
+}
+
+cli(HELP, { strings: ['out', 'stacks', 'comps', 'screens', 'width'], defaults: { out: 'present.html' }, positionals: 0 }, ({ flags, pos }) => {
   const cfgPath = pos[0];
+  if (flags.stacks) {
+    let scfg = {};
+    if (cfgPath) {
+      if (!existsSync(cfgPath)) throw new UsageError(`config not found: ${cfgPath}`);
+      try { scfg = JSON.parse(readFileSync(cfgPath, 'utf8')); } catch (e) { throw new UsageError(`bad JSON in ${cfgPath}: ${e.message}`); }
+    }
+    return stacksMode(flags, scfg, cfgPath ? dirname(resolve(cfgPath)) : process.cwd());
+  }
+  if (!cfgPath) throw new UsageError('missing required argument');
   if (!existsSync(cfgPath)) throw new UsageError(`config not found: ${cfgPath}`);
   let cfg;
   try { cfg = JSON.parse(readFileSync(cfgPath, 'utf8')); } catch (e) { throw new UsageError(`bad JSON in ${cfgPath}: ${e.message}`); }
