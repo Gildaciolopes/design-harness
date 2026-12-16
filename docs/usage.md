@@ -4,6 +4,8 @@ Details that used to live in the README. The [README](../README.md) has the inst
 
 ## Usage
 
+Raster images are left to external models (GPT Image, Ideogram, Nano Banana, Midjourney); atelie writes the prompts. Motion pieces (logo reveals) are the next phase.
+
 Start with the `atelie:studio` skill ("I want a visual identity for X"). It reads or creates `BRAND.md` and `DESIGN.md` (at the repo root or in `docs/brand/<brand>/`) and routes to `brand-strategy`, `logo-svg`, `color-type` and `image-prompts`. Decisions are made through comparison pages opened in the browser (`scripts/present.mjs`).
 
 For a site, `atelie:web-landing` takes an approved brand through 3 first-fold directions, an approved prototype, the port to your framework and the QA gates (`page-shot --lighthouse`, `motion-diag`, `css-collide`, `page-record` for a demo video).

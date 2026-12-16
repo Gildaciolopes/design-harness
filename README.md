@@ -5,7 +5,7 @@ A Claude Code plugin that takes a design job from brief to shipped screens, and 
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.svg">
-  <img src="docs/readme/hero-light.svg" width="900" alt="Pipeline: brief, logo, color and type, screens, then four app stacks, with a QA strip: rendered and looked at at every step, contrast and 16 px checked, Maestro flows on every stack.">
+  <img src="docs/readme/hero-light.svg" width="560" alt="Pipeline, top to bottom: brief, logo, color and type, screens, then four app stacks, with a QA box: rendered and looked at at every step, contrast and 16 px checked, Maestro flows on every stack.">
 </picture>
 </p>
 
@@ -14,21 +14,20 @@ A Claude Code plugin that takes a design job from brief to shipped screens, and 
 To test the harness end to end, atelie designed and built Corredor, a shopping-list app for Brazilian supermarkets (its UI is in Portuguese). The same approved screen ships on SwiftUI, Jetpack Compose, Flutter and React Native/Expo.
 
 <p align="center">
-  <img src="docs/readme/proof-four-stacks.png" width="760" alt="The Corredor shopping list on four stacks, side by side: SwiftUI on iOS, Jetpack Compose on Android, Flutter on iOS and Expo on iOS. Same layout, spacing, icons and blue.">
+  <img src="docs/readme/proof-four-stacks.png" width="640" alt="The Corredor shopping list on four stacks, in a two by two grid: SwiftUI on iOS, Jetpack Compose on Android, Flutter on iOS and Expo on iOS. Same layout, icons, blue and labels; the system chrome differs by design.">
 </p>
 
 The category icons are one library (Lucide) on every stack, checked side by side:
 
 <p align="center">
-  <img src="docs/readme/icon-parity.png" width="760" alt="Eleven category icons with labels (Hortifruti, Padaria, Laticínios, Açougue, Mercearia, Bebidas, Congelados, Limpeza, Higiene, Pet, Outros) rendered four times, once per stack. The drawings are identical.">
+  <img src="docs/readme/icon-parity.png" width="560" alt="A grid of the eleven category icons: one row per category (Hortifruti, Padaria, Laticínios, Açougue, Mercearia, Bebidas, Congelados, Limpeza, Higiene, Pet, Outros), one column per stack (SwiftUI iOS, Compose Android, Flutter iOS, Expo iOS). Each row shows the same drawing four times; the Laticínios row is on blue tiles because it is the selected aisle in each capture.">
 </p>
 
-<table>
-<tr>
-<td width="320" valign="top">
-  <img src="docs/readme/maestro-swipe-undo.gif" width="300" alt="Looping recording of Maestro flow steps on the SwiftUI app: type a few letters and pick a suggestion, edit an item's quantity and aisle, swipe to delete Banana, undo to bring it back, finish the trip and see the summary.">
-</td>
-<td valign="top">
+<p align="center">
+  <img src="docs/readme/maestro-flow.gif" width="300" alt="Looping recording of five frames from four Maestro flows on the SwiftUI app, each captioned with its flow: add an item, edit it, swipe to delete, undo, finish the trip.">
+</p>
+
+Frames come from four Maestro flows (1, 3, 4 and 5), each started from the same seeded list. The third and fourth frames are one flow (flow 4): delete, then undo.
 
 **Screenshots do not prove interaction.** Swipe, undo and multi-step flows are driven by [Maestro](https://maestro.mobile.dev) flows on every stack, from one shared set of accessibility labels.
 
@@ -36,42 +35,38 @@ The category icons are one library (Lucide) on every stack, checked side by side
 
 Flow templates: [`plugin/skills/app-ui/templates/maestro`](plugin/skills/app-ui/templates/maestro).
 
-</td>
-</tr>
-</table>
-
 ## Before and after
 
 The first Corredor comps were rejected: hard to read, and the aisle-sign metaphor ran the layout. The second round started from the platform's own list pattern. The harness now writes that into its rules. The owner picks the hue; no hue is banned.
 
 <p align="center">
-  <img src="docs/readme/before-after.png" width="640" alt="Two phone comps of the same shopping list. Left, the rejected v1: ALL-CAPS signage plates as section headers and small light-grey quantities, annotated in red. Right, the approved v2: add field on top, icon chips with sentence-case titles, one main action in blue, annotated in green. Below, what the harness enforces: a readability floor, native patterns first, and the owner picks the hue.">
+  <img src="docs/readme/before-after.png" width="640" alt="Two phone screens of the same shopping list, from different sample lists. Left, the rejected v1 comp: ALL-CAPS aisle plates as section headers (marked A) and small light-gray quantities (marked B), with red annotations. Right, the approved v2 as built in the SwiftUI app: add field on top (1), icon chips with sentence-case titles (2), one main action in blue (3), with green annotations. Below, what the harness enforces: a readability floor, native patterns first, and the owner picks the hue.">
 </p>
 
 ## What it learned
 
-Six lessons from that test, each now a rule or a check in the harness.
+Six lessons from building with atelie, each now a rule or a check in the harness.
 
 <p align="center">
-  <img src="docs/readme/learned-1-nested-corners.png" width="600" alt="Hand-annotated crop of the Corredor add field. The outer corner has radius 12, the gap to the button is 6, so the inner corner is 12 minus 6 equals 6. Below, a sketch shows that the same radius on both makes the corner look pinched and inner equals outer minus gap does not.">
+  <img src="docs/readme/learned-1-nested-corners.png" width="600" alt="The real add field from the Corredor screen, then a to-scale diagram: outer radius 12, the 36 pt button inset 6 pt from the top and bottom of the 48 pt field (10 pt on the right), so the inner radius is 12 minus 6 equals 6. Below, two rounded rectangles: inner 12 inside outer 12 looks pinched, inner 6 inside outer 12 looks right.">
 </p>
 
-Rule: [`nested-radii.md`](plugin/skills/color-type/references/nested-radii.md)
+Rule: [`color-type` skill, Nested radii](plugin/skills/color-type/SKILL.md); per-platform how-to: [`nested-radii.md`](plugin/skills/color-type/references/nested-radii.md)
 
 <p align="center">
-  <img src="docs/readme/learned-2-targets-and-type.png" width="600" alt="Hand-annotated list rows. A dashed box marks a 44 pt tap target around a small check circle, 48 dp on Android. Notes mark body text at 17 pt or more in sentence case and secondary text at 15 pt or more with contrast of at least 4.5 to 1. A line gives the floor per platform and says it must survive the largest text size.">
+  <img src="docs/readme/learned-2-targets-and-type.png" width="600" alt="Hand-annotated list rows. A blue box marks a 44 pt tap target around a small check circle, 48 dp on Android. Notes circle body text at 17 pt or more in sentence case and secondary text at 15 pt or more with contrast of at least 4.5 to 1. A line gives the floor per platform and says it must survive the largest text size.">
 </p>
 
 Rule: [`app-ui` skill](plugin/skills/app-ui/SKILL.md), touch targets and readability floor
 
 <p align="center">
-  <img src="docs/readme/learned-3-label-contract.png" width="600" alt="A list row with two dashed boxes: target 1, the check circle, labelled Pôr Alface no carrinho; target 2, the name and quantity, labelled Alface, 1 un. Below, SwiftUI, Compose, Flutter and Expo each ticked: same two labels on every stack.">
+  <img src="docs/readme/learned-3-label-contract.png" width="600" alt="A list row with two boxes, blue and green: target 1, the check circle, labelled Pôr Alface no carrinho; target 2, the name and quantity, labelled Alface, 1 un. Below, SwiftUI, Compose, Flutter and Expo each ticked: the same two labels on every stack.">
 </p>
 
-Rule: [`a11y-contract.md`](plugin/skills/app-ui/references/a11y-contract.md)
+Rule: [`a11y-contract.md`](plugin/skills/app-ui/references/a11y-contract.md) (the table format, with English example labels; Corredor uses its own Portuguese labels)
 
 <p align="center">
-  <img src="docs/readme/learned-4-logo-tests.png" width="600" alt="Four tiles with the Corredor mark, a hanging aisle sign with a C: at 16 pixels, actual size and 8 times zoomed; in one color; reversed on dark; and in a rounded-square app icon with the optical centre marked.">
+  <img src="docs/readme/learned-4-logo-tests.png" width="600" alt="Four tiles with the Corredor mark, a hanging aisle sign with a C: at 16 pixels, actual size and 8 times zoomed; in one color; reversed on dark; and in a rounded-square app icon with the optical center marked.">
 </p>
 
 Rule: [`construction.md`](plugin/skills/logo-svg/references/construction.md)
@@ -83,7 +78,7 @@ Rule: [`construction.md`](plugin/skills/logo-svg/references/construction.md)
 Rule: [`web-landing` skill](plugin/skills/web-landing/SKILL.md) and [`anti-ai-look.md`](plugin/skills/studio/references/anti-ai-look.md)
 
 <p align="center">
-  <img src="docs/readme/learned-6-critique-references.png" width="600" alt="Flow diagram: a reel, site or tip goes in parallel to reference-critic (what do I actually see, is it already covered) and design-researcher (is it true, with sources). The outcome is either a testable rule tagged critiqued, or do not add, with the reason written down.">
+  <img src="docs/readme/learned-6-critique-references.png" width="600" alt="Flow diagram: a reel, site or tip goes in parallel to reference-critic (what do I actually see, is it already covered) and design-researcher (is it true, with sources). Both feed one decide step: research wins on facts, the critic on visual quality. The outcome is either a testable rule tagged critiqued, or do not add, with the reason written down.">
 </p>
 
 Rule: [`critique-references.md`](plugin/skills/studio/references/critique-references.md)
@@ -119,9 +114,9 @@ Skill triggers also match Portuguese phrases (for example "identidade visual", "
 | `brand-strategy` | Interview, positioning, semiotic table, voice; writes `BRAND.md` |
 | `logo-svg` | Logos as hand-written SVG, with a render-look-critique loop and a kit export |
 | `color-type` | Palette with proven contrast, type scale, radius and spacing tokens; writes `DESIGN.md` |
-| `image-prompts` | Prompts for external image models (atelie does not generate raster images) |
+| `image-prompts` | Prompts for external image models (GPT Image, Ideogram, Nano Banana, Midjourney); atelie does not generate raster images |
 | `web-landing` | 3 first-fold directions, one-file prototype, port, QA gates |
-| `app-ui` | Native screens for SwiftUI, Compose, Flutter, React Native/Expo, with app QA gates |
+| `app-ui` | Native screens for SwiftUI, UIKit, Compose, Flutter, React Native/Expo, with app QA gates |
 
 | Agent | What it does |
 |---|---|
