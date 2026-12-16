@@ -54,6 +54,18 @@ Pick the screen that carries the product (usually home or the core action, not t
 
 Checkpoint: user picks a number. Loop on this screen until approved, then build the rest of the flow one screen per round.
 
+### Accessibility contract (required before building any screen)
+
+Every screen spec carries an "Accessibility contract" table, one row per element: **element | role | label (placeholders like `{name}`) | hint/value | targets | notes** (hidden until revealed, etc.). One row per separately tappable target. Rules:
+
+- Same label text on every stack (SwiftUI, Compose, Flutter, Expo); the spec decides the words, not each stack.
+- One accessibility element per tap target: a row with a check and an open action is two elements, never merged into one.
+- Icons never leak into labels (no "add, Nova lista"); decorative icons are hidden from the reader.
+- A dialog/confirm button has a label distinct from the control that opened it.
+- Off-screen or unrevealed actions (swipe actions, collapsed content) are hidden from the reader on both platforms until revealed.
+- Labels are single-line (no `\n`) so UI tests can match them; language = the app's UI language.
+- The Maestro flows and the screen-reader QA gate (§ 6) use this table. Example and per-stack how-to: `references/a11y-contract.md`.
+
 ## 4. Platform conventions (follow them, then express the brand inside them)
 
 - **Navigation**: tab bar (iOS) / navigation bar (Android) for the few top-level destinations: Material says 3–5; Apple gives no number but says fewer is easier and to avoid the overflow "More" tab; stack navigation inside; sheets for focused sub-tasks. Do not invent a custom bottom bar that breaks back gestures, the home indicator or accessibility.
@@ -83,6 +95,7 @@ Before the first run of a stack, read `references/stack-notes.md` (accessibility
 - Screenshots from the simulator/emulator, then `Read` the PNGs: iOS `xcrun simctl io booted screenshot shot.png`; Android `adb exec-out screencap -p > shot.png`; Expo/RN also runs on these; previews count when the app does not run yet.
 - Light and dark; largest accessibility text size; smallest supported device (e.g. iPhone SE width) and a large one.
 - Screen reader: every control has a label (`accessibilityLabel`, `contentDescription`, `Semantics`); order makes sense.
+- Screen-reader pass on each stack: labels, targets and hidden elements match the Accessibility contract table exactly (same text on every stack, one element per tap target).
 - Contrast from DESIGN.md is proven; no off-token colors. Touch targets measured, not guessed.
 - Nested radii: for each card/button/image pair near a corner with gap ≤ 24, `r_inner = max(0, r_outer − gap)` (±1), gap = padding + border; exemptions per `../color-type/SKILL.md` § Nested radii.
 - Project checks: build, typecheck, tests. Fix before showing.
