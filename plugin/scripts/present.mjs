@@ -3,7 +3,7 @@ import { cli, UsageError } from './lib/cli.mjs';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, resolve, extname } from 'node:path';
 import { readSvg, parseViewBox, mono, prefixIds } from './lib/svg.mjs';
-import { avatar, bodyOf } from './lib/compose.mjs';
+import { avatar, appIcon, bodyOf } from './lib/compose.mjs';
 
 const HELP = `
 present.mjs <config.json> [--out page.html]
@@ -16,9 +16,14 @@ Config JSON:
     "brandColor": "#ffc72c", "ink": "#111111", "canvas": "#ffffff",
     "options": [{ "id": "a", "name": "...", "desc": "...", "symbol": "a-symbol.svg",
                   "lockup": "a-lockup.svg", "recommended": true }],
-    "contexts": ["big", "whatsapp", "sizes", "header", "dark", "brand"] }
+    "contexts": ["big", "whatsapp", "sizes", "header", "dark", "brand"] }  (add "appicon" for apps)
 Contexts: big (symbol and lockup), whatsapp (chat-list row, round avatar), sizes (avatar 96/40, symbol 32/16),
-          header (site header mock), dark (lockup on ink), brand (lockup on brand color).
+          header (site header mock), dark (lockup on ink), brand (lockup on brand color),
+          appicon (home-screen icons: iOS light / dark / tinted rounded squares and Android adaptive circle,
+          at 60 and 29 px, on a wallpaper; opt-in, use it whenever the brand ships an app),
+          screens (UI directions: each option's "screens": [{ "src": "a-light.png", "caption": "Claro" }, ...]
+          shown side by side at phone height; PNG/JPG/WebP embedded. Use contexts ["screens"] alone for app
+          or page directions).
 An option needs a symbol and/or a lockup; contexts that need a missing one are skipped for that option.
 Font files are embedded as base64, SVGs inline, so the page is a single file. Paths are relative to the cwd
 (or to the config file). Default --out: ./present.html
@@ -26,12 +31,14 @@ Exit: 0 ok, 1 usage error, 2 crash.
 `;
 
 const T = {
-  pt: { big: 'Em grande', whatsapp: 'No WhatsApp', sizes: 'Em tamanhos pequenos', header: 'No cabeçalho do site', dark: 'Sobre fundo escuro', brand: 'Sobre a cor da marca',
+  pt: { big: 'Em grande', whatsapp: 'No WhatsApp', sizes: 'Em tamanhos pequenos', header: 'No cabeçalho do site', dark: 'Sobre fundo escuro', brand: 'Sobre a cor da marca', screens: 'As telas', screensNote: 'Mesmo conteúdo real nas três; tamanho de celular (390 × 844).', appicon: 'Como ícone de app',
+    appiconNote: 'Tela inicial: iOS claro, escuro e tingido, Android (círculo adaptativo); 60 e 29 px.', iosLight: 'iOS', iosDark: 'iOS escuro', iosTinted: 'iOS tingido', android: 'Android', small: '29 px',
     recommended: 'Recomendada', option: 'Opção', msg: 'Oi! Seu pedido foi confirmado.', time: '09:41', now: 'agora', ask: 'Qual você escolhe?',
     nav: ['Início', 'Como funciona', 'Preços'], cta: 'Começar', symbol: 'Símbolo', lockup: 'Assinatura', none: 'sem arte para este contexto',
     bigNote: 'Símbolo e assinatura no tamanho de leitura.', waNote: 'O círculo é o que a pessoa vê na lista de conversas.',
     sizesNote: 'Avatar 96 e 40 px, símbolo 32 e 16 px.', headerNote: 'Assinatura com 26 px de altura, como no site.', darkNote: 'Versão invertida.', brandNote: 'Assinatura sobre a cor da marca.' },
-  en: { big: 'Large', whatsapp: 'In WhatsApp', sizes: 'At small sizes', header: 'In the site header', dark: 'On a dark background', brand: 'On the brand color',
+  en: { big: 'Large', whatsapp: 'In WhatsApp', sizes: 'At small sizes', header: 'In the site header', dark: 'On a dark background', brand: 'On the brand color', screens: 'The screens', screensNote: 'Same real content in all; phone size (390 × 844).', appicon: 'As an app icon',
+    appiconNote: 'Home screen: iOS light, dark and tinted, Android (adaptive circle); 60 and 29 px.', iosLight: 'iOS', iosDark: 'iOS dark', iosTinted: 'iOS tinted', android: 'Android', small: '29 px',
     recommended: 'Recommended', option: 'Option', msg: 'Hi! Your order is confirmed.', time: '9:41 AM', now: 'now', ask: 'Which one do you pick?',
     nav: ['Home', 'How it works', 'Pricing'], cta: 'Get started', symbol: 'Symbol', lockup: 'Lockup', none: 'no artwork for this context',
     bigNote: 'Symbol and lockup at reading size.', waNote: 'The circle is what people see in the chat list.',
@@ -71,7 +78,7 @@ cli(HELP, { strings: ['out'], defaults: { out: 'present.html' }, positionals: 1 
   if (!Array.isArray(cfg.options) || !cfg.options.length) throw new UsageError('config.options must be a non-empty array');
   const { brandColor: brand, ink, canvas } = cfg;
   const contexts = cfg.contexts ?? ['big', 'whatsapp', 'sizes', 'header', 'dark', 'brand'];
-  const known = ['big', 'whatsapp', 'sizes', 'header', 'dark', 'brand'];
+  const known = ['big', 'whatsapp', 'sizes', 'header', 'dark', 'brand', 'appicon', 'screens'];
   for (const c of contexts) if (!known.includes(c)) throw new UsageError(`unknown context: ${c}`);
 
   const here = dirname(resolve(cfgPath));
@@ -81,7 +88,17 @@ cli(HELP, { strings: ['out'], defaults: { out: 'present.html' }, positionals: 1 
     symbol: o.symbol ? readSvg(find(o.symbol)) : null,
     lockup: o.lockup ? readSvg(find(o.lockup)) : null,
   }));
-  for (const o of opts) if (!o.symbol && !o.lockup) throw new UsageError(`option ${o.n} (${o.name ?? o.id}) needs a symbol or a lockup`);
+  const IMG = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+  for (const o of opts) {
+    o.shots = (o.screens ?? []).map((sc) => {
+      const p = find(sc.src);
+      if (!existsSync(p)) throw new UsageError(`screen not found: ${sc.src}`);
+      const mime = IMG[extname(p).toLowerCase()];
+      if (!mime) throw new UsageError(`screen must be png/jpg/webp: ${sc.src}`);
+      return { caption: sc.caption ?? '', uri: `data:${mime};base64,${readFileSync(p).toString('base64')}` };
+    });
+    if (!o.symbol && !o.lockup && !o.shots.length) throw new UsageError(`option ${o.n} (${o.name ?? o.id}) needs a symbol, a lockup or screens`);
+  }
 
   // fonts
   const MIME = { '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff': 'font/woff', '.woff2': 'font/woff2' };
@@ -108,11 +125,11 @@ cli(HELP, { strings: ['out'], defaults: { out: 'present.html' }, positionals: 1 
     big: (o) => `<div class="panel big">${o.symbol ? `<figure>${inline(o.symbol, { style: 'height:140px', cls: 'ink' })}<figcaption>${L.symbol}</figcaption></figure>` : ''}${o.lockup ? `<figure>${inline(o.lockup, { style: 'height:100px', cls: 'ink' })}<figcaption>${L.lockup}</figcaption></figure>` : ''}</div>`,
     whatsapp: (o) => {
       if (!o.symbol) return none;
-      const av = avatar(o.symbol, { bg: brand, scale: 0.71, nudge: -3, fg: fgBrand });
+      const av = avatar(o.symbol, { bg: brand, fg: fgBrand });
       return `<div class="panel wa"><div class="chat"><div class="chatrow"><span class="av" style="width:52px;height:52px">${av}</span><div class="chatbody"><div class="chatline"><b>${esc(brandName)}</b><span class="time">${L.time}</span></div><div class="msg">${L.msg}</div></div></div></div></div>`;
     },
     sizes: (o) => {
-      const av = o.symbol ? (px) => `<span class="av" style="width:${px}px;height:${px}px">${avatar(o.symbol, { bg: brand, scale: 0.71, nudge: -3, fg: fgBrand })}</span>` : null;
+      const av = o.symbol ? (px) => `<span class="av" style="width:${px}px;height:${px}px">${avatar(o.symbol, { bg: brand, fg: fgBrand })}</span>` : null;
       if (!av) return none;
       return `<div class="panel sizes">${av(96)}${av(40)}<span class="sym">${inline(o.symbol, { style: 'height:32px', color: ink })}</span><span class="sym">${inline(o.symbol, { style: 'height:16px', color: ink })}</span></div>`;
     },
@@ -121,11 +138,17 @@ cli(HELP, { strings: ['out'], defaults: { out: 'present.html' }, positionals: 1 
       return `<div class="panel hdr"><div class="site"><span class="logo">${inline(l, { style: 'height:26px', color: ink })}</span><nav>${L.nav.map((n) => `<a>${esc(n)}</a>`).join('')}</nav><span class="cta" style="background:${brand};color:${fgBrand}">${esc(L.cta)}</span></div></div>`;
     },
     dark: (o) => `<div class="panel" style="background:${ink}">${inline(o.lockup ?? o.symbol, { style: `height:${o.lockup ? 90 : 120}px`, color: canvas })}</div>`,
+    screens: (o) => (o.shots.length ? `<div class="panel shots">${o.shots.map((sh) => `<figure><img src="${sh.uri}" alt="${esc(sh.caption)}"><figcaption>${esc(sh.caption)}</figcaption></figure>`).join('')}</div>` : none),
+    appicon: (o) => {
+      if (!o.symbol) return none;
+      const tile = (bg, fg, scale, shape, label, px = 60) => `<figure class="ai"><span class="ico ${shape}" style="width:${px}px;height:${px}px">${appIcon(o.symbol, { bg, fg, scale })}</span><figcaption>${label}</figcaption></figure>`;
+      return `<div class="panel home">${tile(brand, fgBrand, 0.56, 'ios', L.iosLight)}${tile('#1c1c1e', brand, 0.56, 'ios', L.iosDark)}${tile('#2c2c2e', '#c7c7cc', 0.56, 'ios', L.iosTinted)}${tile(brand, fgBrand, 0.5, 'and', L.android)}${tile(brand, fgBrand, 0.56, 'ios', L.small, 29)}</div>`;
+    },
     brand: (o) => `<div class="panel" style="background:${brand}">${inline(o.lockup ?? o.symbol, { style: `height:${o.lockup ? 90 : 120}px`, color: fgBrand })}</div>`,
   };
-  const notes = { big: L.bigNote, whatsapp: L.waNote, sizes: L.sizesNote, header: L.headerNote, dark: L.darkNote, brand: L.brandNote };
+  const notes = { screens: L.screensNote, appicon: L.appiconNote, big: L.bigNote, whatsapp: L.waNote, sizes: L.sizesNote, header: L.headerNote, dark: L.darkNote, brand: L.brandNote };
 
-  const sections = contexts.map((c) => `<section><h2>${L[c]}</h2><p class="note">${notes[c]}</p><div class="grid">${opts.map((o) => `<div class="cell${o.recommended ? ' is-rec' : ''}">${cellHead(o)}${render[c](o)}</div>`).join('')}</div></section>`).join('\n');
+  const sections = contexts.map((c) => `<section><h2>${L[c]}</h2><p class="note">${notes[c]}</p><div class="grid${c === 'screens' ? ' one' : ''}">${opts.map((o) => `<div class="cell${o.recommended ? ' is-rec' : ''}">${cellHead(o)}${render[c](o)}</div>`).join('')}</div></section>`).join('\n');
 
   const optList = `<section><h2>${L.option}s</h2><div class="grid">${opts.map((o) => `<div class="cell${o.recommended ? ' is-rec' : ''}">${cellHead(o)}<p class="desc">${esc(o.desc ?? '')}</p></div>`).join('')}</div></section>`;
 
@@ -178,6 +201,15 @@ h2{font-size:22px;margin:0 0 4px}
 @container (max-width:520px){.site nav{display:none}.site .cta{margin-left:auto}}
 .cta{font-size:14px;font-weight:700;padding:8px 16px;border-radius:999px;white-space:nowrap}
 @media (max-width:520px){.site nav{display:none}.cta{margin-left:auto}}
+.grid.one{grid-template-columns:1fr}
+.shots{gap:12px;align-items:flex-start;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}
+.shots figure{margin:0;flex:none;text-align:center}.shots img{height:min(560px,70vh);width:auto;display:block;border-radius:20px;border:1px solid var(--line)}
+.shots figcaption{margin-top:6px;font-size:12px;color:var(--mute)}
+.home{background:#3b4a5a;gap:18px;align-items:flex-end}
+.ai{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ai figcaption{font-size:11px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.ico{display:block;overflow:hidden;flex:none}.ico svg{width:100%;height:100%;display:block}
+.ico.ios{border-radius:22.37%}.ico.and{border-radius:50%}
 .ask{margin-top:56px;border:2px solid var(--ink);border-radius:16px;padding:24px;background:var(--brand);color:${fgBrand}}
 .ask h2{margin:0 0 8px}
 .ask p{margin:0;font-size:18px}

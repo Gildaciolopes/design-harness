@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { cli, UsageError } from './lib/cli.mjs';
 import { writeFileSync } from 'node:fs';
-import { readSvg } from './lib/svg.mjs';
+import { readSvg, measureArt } from './lib/svg.mjs';
 import { shapesOf, boundsOfShapes, placeShapes, layer, svgDoc } from './lib/compose.mjs';
 
 const HELP = `
@@ -12,8 +12,11 @@ lockup.mjs --symbol s.svg --word w.svg --out out.svg [--mode side|inline|stacked
 Layered lockup, no booleans: <g fill=color><path id="symbol" fill-rule="evenodd"/><path id="wordmark"/></g>.
 Word paths keep nonzero. Padding around the result = 12% of the word height.
   side      symbol left of the word. symbol height = ratio x word bbox height; gap x word height between them.
-            --align center (default) | baseline (bottoms equal) | line:<ys>:<yw> (symbol y ys, in its own
-            coordinates, lands on word y yw, in its own coordinates).
+            --align optical (default): the symbol's optical point (halfway between its drawn bbox center and
+            its center of mass) sits on the middle of the cap height | center (bbox centers) | baseline
+            (bottoms equal) | line:<ys>:<yw> (symbol y ys lands on word y yw, each in its own coordinates).
+            Size: pick --ratio so the symbol's BODY (not hangers, dots, antennas) is about 1.0-1.2x the cap
+            height; the output prints both. Then look at the render.
   stacked   symbol centered above the word, symbol height = ratio x word height, gap x word height below it.
   inline    symbol replaces the first letter. --rest is the word WITHOUT its first letter (text-outline.mjs
             output, baseline y=0). symbol height = ratio x --cap, bottom on baseline, left edge at --lsb;
@@ -25,14 +28,18 @@ Exit: 0 ok, 1 usage error, 2 crash.
 const num = (v, name) => { const n = Number(v); if (!Number.isFinite(n)) throw new UsageError(`--${name} must be a number`); return n; };
 
 cli(HELP, { strings: ['symbol', 'word', 'out', 'mode', 'ratio', 'gap', 'align', 'color', 'rest', 'lsb', 'rsb', 'cap'],
-  defaults: { mode: 'side', ratio: '1.25', gap: '0.38', align: 'center', color: 'currentColor', out: 'lockup.svg' } }, ({ flags }) => {
+  defaults: { mode: 'side', ratio: '1.25', gap: '0.38', align: 'optical', color: 'currentColor', out: 'lockup.svg' } }, ({ flags }) => {
   const warn = (m) => console.error(`warn: ${m}`);
   const mode = flags.mode;
   if (!['side', 'inline', 'stacked'].includes(mode)) throw new UsageError('--mode must be side, inline or stacked');
   if (!flags.symbol) throw new UsageError('--symbol is required');
   const ratio = num(flags.ratio, 'ratio'), gap = num(flags.gap, 'gap');
   if (!(ratio > 0)) throw new UsageError('--ratio must be > 0');
-  const sym = shapesOf(readSvg(flags.symbol), warn);
+  const symSrc = readSvg(flags.symbol);
+  // lockups are built from fills: a stroke-only path would come out as a filled blob
+  if (/\bstroke-width\s*[=:]/.test(symSrc) || /\bstroke\s*=\s*"(?!none)[^"]+"/.test(symSrc))
+    throw new UsageError('symbol uses strokes: outline them into filled paths first (logo-svg: fills, not strokes); a stroked arc would turn into a solid shape here');
+  const sym = shapesOf(symSrc, warn);
   if (!sym.length) throw new UsageError('no drawable shapes in symbol');
   const sb = boundsOfShapes(sym);
   // symbol layer always evenodd per spec (source rules are kept when they differ)
@@ -61,13 +68,23 @@ cli(HELP, { strings: ['symbol', 'word', 'out', 'mode', 'ratio', 'gap', 'align', 
       const x = 0, wx = x + symW + gap * wh;
       let symTop;
       const al = flags.align;
-      if (al === 'center') symTop = wb.cy - symH / 2;
+      // word cap band: text-outline.mjs puts the baseline at y=0, so the cap middle is wb.y/2;
+      // other word files fall back to the bbox middle.
+      const baselineAt0 = Math.abs(wb.bottom) <= 0.05 * wh;
+      const capMid = baselineAt0 ? wb.y / 2 : wb.cy;
+      if (al === 'optical') {
+        // optical point of the drawn symbol (halfway bbox center / center of mass, measured from
+        // pixels) on the cap-height middle: a light appendage (hanger, dot, antenna) no longer
+        // drags the heavy body off the letters.
+        const m = measureArt(readSvg(flags.symbol));
+        symTop = capMid - (m.optical.y - sb.y) * s;
+      } else if (al === 'center') symTop = wb.cy - symH / 2;
       else if (al === 'baseline') symTop = wb.bottom - symH;
       else if (/^line:/.test(al)) {
         const [, ys, yw] = al.split(':');
         if (!Number.isFinite(+ys) || !Number.isFinite(+yw) || ys === '' || yw === '') throw new UsageError('--align line:<y_symbol>:<y_word>');
         symTop = +yw - (+ys - sb.y) * s;
-      } else throw new UsageError('--align must be center, baseline or line:<ys>:<yw>');
+      } else throw new UsageError('--align must be optical, center, baseline or line:<ys>:<yw>');
       symP = placeShapes(sym, { scale: s, dx: x - sb.x * s, dy: symTop - sb.y * s });
       wordP = placeShapes(word, { dx: wx - wb.x, dy: 0 });
     } else {
@@ -86,5 +103,5 @@ cli(HELP, { strings: ['symbol', 'word', 'out', 'mode', 'ratio', 'gap', 'align', 
   writeFileSync(flags.out, svgDoc(vb, inner));
   const f = (n) => +n.toFixed(2);
   console.log(`wrote ${flags.out}`);
-  console.log(`mode ${mode}: viewBox ${vb.map(f).join(' ')}  symbol ${f(boundsOfShapes(symP).h)} tall, word ${f(wh)} tall`);
+  console.log(`mode ${mode}: viewBox ${vb.map(f).join(' ')}  symbol ${f(boundsOfShapes(symP).h)} tall, word ${f(wh)} tall, gap ${f(gap * wh)}`);
 });

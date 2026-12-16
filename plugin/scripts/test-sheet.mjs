@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { cli, UsageError } from './lib/cli.mjs';
-import { readSvg, parseViewBox, innerMarkup, mono, prefixIds, renderPng, ensureDir } from './lib/svg.mjs';
+import { readSvg, parseViewBox, innerMarkup, mono, prefixIds, renderPng, ensureDir, fitOptical } from './lib/svg.mjs';
 import { writeFileSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
 
@@ -11,7 +11,8 @@ Builds ONE test-sheet SVG (1600px wide) and renders it to PNG; the sheet .svg is
 saved next to the PNG. Rows: original / mono black / mono white on dark /
 original + mono white on brand tile / on gray and on a busy checker /
 (f) avatar: mark in a --brand circle and in a --dark circle at 96, 40, 24 px
-(mark 58% of the diameter, nudged 3% left).
+(the drawn mark, measured from its pixels, longest side 62% of the diameter, optically centered:
+halfway between its bbox center and its center of mass).
 Wide marks (viewBox aspect > 1.6) switch to "wordmark mode": sizes are HEIGHTS
 (12, 16, 24, 32, 48, 64 px) instead of NxN boxes, and the avatar row is skipped.
 Default --out: <svg dir>/_render/<base>.sheet.png
@@ -67,10 +68,10 @@ cli(HELP, { strings: ['out', 'brand', 'dark'], defaults: { brand: '#2f6fed', dar
     let x = startX, out = '';
     const darkMark = lum(fill) > 0.4, markFill = darkMark ? flags.dark : '#fff';
     for (const d of AVATAR) {
-      const m = d * 0.58, s = m / Math.max(vw, vh), w = vw * s, h = vh * s;
       const cx = x + d / 2, cy = baseY - d / 2;
+      const p = fitOptical(svg, { cx, cy, size: d * 0.62 }); // drawn art, optically centered
       out += `<circle cx="${cx}" cy="${cy}" r="${d / 2}" fill="${fill}"/>` +
-        `<svg x="${cx - w / 2 - d * 0.03}" y="${cy - h / 2}" width="${w}" height="${h}" viewBox="${vx} ${vy} ${vw} ${vh}" overflow="hidden"><g fill="${markFill}">${prefixIds(mono(inner, markFill), `c${copy++}-`)}</g></svg>` +
+        `<svg x="${p.x}" y="${p.y}" width="${p.width}" height="${p.height}" viewBox="${vx} ${vy} ${vw} ${vh}" overflow="visible"><g fill="${markFill}">${prefixIds(mono(inner, markFill), `c${copy++}-`)}</g></svg>` +
         `<text x="${x}" y="${baseY + 18}" font-size="11" fill="${fg}" font-family="sans-serif">${d}px</text>`;
       x += d + 56;
     }

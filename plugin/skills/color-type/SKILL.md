@@ -10,6 +10,8 @@ Read `BRAND.md` first (archetype, adjectives, "never is", where it lives). Scrip
 ## Color
 
 1. **Pick the base** from the brief, not from taste: archetype temperature + category clichés to avoid (fintech blue only if reinvented). Ownable in category > pretty.
+   - **The user picks the hue, you do not.** Before writing DESIGN.md, ask in plain words which colors they like or dislike for this product, then show 2–3 bases rendered **on the product itself** (a real app screen or page section, light and dark), not only swatches, and let them choose. Ownable-in-category is your argument, not your decision: a hue the owner finds ugly fails, however distinctive (Corredor 2026-12: orange chosen by the agent was rejected as ugly; the owner wanted a friendlier blue).
+   - Everyday utility apps (lists, finance, health, tasks): prefer a calm main color the user will look at for minutes daily; loud warm signal colors (orange, red, yellow) read as alarm/discount when they fill buttons and checks.
 2. **Pick the harmony** (say why):
    - monochromatic — elegant, serious; analogous — calm harmony; complementary — maximum attention;
    - split complementary — soft attention (user's favorite: analogous + opposite);
