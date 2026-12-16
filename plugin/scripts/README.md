@@ -88,5 +88,8 @@ Layered output (symbol `evenodd` + word `nonzero`), no booleans. `inline` = the 
 `node present.mjs config.json --out choose.html`
 Comparison page for the user to choose by number. Config: `{title, lead, ask, brandColor, ink, canvas, options:[{id,name,desc,symbol,lockup,recommended}], contexts:["big","whatsapp","sizes","header","dark","brand"]}`. Open it with `open choose.html`.
 
+`node present.mjs --stacks shots/ [config.json] [--comps comps/] [--screens list,edit] [--width 360] --out stacks.html`
+Cross-stack grid from real screenshots `shots/<stack>/<screen>-<variant>.png` (swiftui, uikit, compose, flutter, expo, rn). Rows = screen-variant, columns = stack; `android-*` files become a separate "<Stack> · Android" column; absent cells render an explicit "missing" placeholder (QA signal). `--comps` adds a first column of approved comps (PNG/JPG/WebP; an HTML-only dir is skipped with a warning). Optional config gives `lang` (en/pt), title, lead, ask, colors, fontFaces. Images are downscaled with ImageMagick when present (360 px wide; ~1.7 MB for 6 columns x 11 rows), else embedded full size.
+
 ## Note: text-outline.mjs
 Lays out glyphs itself (charToGlyph + kerning + tracking): opentype.js 2.0.1 crashes on some GSUB tables, so ligatures/contextual alternates are not applied. Fine for logos.
