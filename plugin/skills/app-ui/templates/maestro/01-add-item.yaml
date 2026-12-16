@@ -1,0 +1,15 @@
+# EXAMPLE flow: type into a field, assert the result below the fold, screenshot.
+# Labels come from the screen spec's accessibility-label contract, never from visual text guesses.
+# Run `maestro hierarchy` first to see the real labels on each stack.
+appId: ${APP_ID}
+name: Add item (type + submit)
+---
+- runFlow: lib/start.yaml
+- tapOn: "Add item"                 # tap by accessibility label from the contract
+- inputText: "2 kg rice"
+- pressKey: Enter
+# Virtualized lists drop off-screen rows from the hierarchy: scroll before asserting.
+- scrollUntilVisible:
+    element: "Rice, 2 kg.*"         # regex must match the WHOLE label ('.' does not match newline)
+- assertVisible: "Rice, 2 kg.*"
+- takeScreenshot: a-add-1-typed      # name the shot by flow + step; run.sh collects the PNGs

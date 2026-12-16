@@ -98,12 +98,14 @@ Before the first run of a stack, read `references/stack-notes.md` (accessibility
 - Screen-reader pass on each stack: labels, targets and hidden elements match the Accessibility contract table exactly (same text on every stack, one element per tap target).
 - Contrast from DESIGN.md is proven; no off-token colors. Touch targets measured, not guessed.
 - Nested radii: for each card/button/image pair near a corner with gap ≤ 24, `r_inner = max(0, r_outer − gap)` (±1), gap = padding + border; exemptions per `../color-type/SKILL.md` § Nested radii.
+- **Interaction gate**: any swipe, long-press, undo, drag, prompt or multi-step flow must be exercised by Maestro flows (from `templates/maestro/`) on every target stack, iOS simulator and Android emulator. Screenshots alone do not count for interactions. Agree the accessibility-label contract in the screen spec first; traps in `references/stack-notes.md` § Interaction QA with Maestro. Put a flow × stack × platform pass/fail table in the delivery report.
 - Project checks: build, typecheck, tests. Fix before showing.
 
 ## 7. Delivery
 
 - **App icon** from the approved symbol: `logo-svg` § kit and `kit-export.mjs` (rounded-square construction in `../logo-svg/references/construction.md`). iOS: 1024×1024 master; dark and tinted appearances since iOS 18; on iOS 26 layered icons built in Icon Composer (Xcode) add clear appearances and give the most control; Android: adaptive icon (foreground + background layers, monochrome layer for themed icons). Test at small sizes with `test-sheet.mjs`.
 - **Store screenshots**: real screens with one short benefit line each, sized per store specs (App Store: a 6.9-inch set, or 6.5-inch if none; Google Play: 2–8 per type, each side 320–3840 px, long side at most 2.3× the short per Play Console help "Add preview assets"; recheck the live pages before export). Mockup prompts for marketing art go through `image-prompts`.
+- **Maestro flows folder** (`shared/maestro/`, from `templates/maestro/`) plus the pass/fail table and `design/shots/maestro/` screenshots.
 - A short `DESIGN.md` addendum: platform mappings (token → code name), navigation map, decisions log.
 
 ## Rules of thumb

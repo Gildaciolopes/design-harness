@@ -1,0 +1,25 @@
+# Fresh seeded app, landing on the screen every flow starts from.
+# Needs -e APP_ID=<bundle id / applicationId> (run.sh passes it).
+#
+# iOS: launchApp does the seeding (clearState + launch argument).
+# Android: run.sh seeds BEFORE Maestro runs (see README) and swaps this file for a wait-only version,
+#          because `launchApp clearState` wipes flag files and cannot pass intent extras.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    stopApp: true
+    arguments:
+      -seed: true            # SwiftUI reads CommandLine.arguments; Flutter/Expo bake the seed at build time (harmless here)
+- extendedWaitUntil:
+    visible: "Home title.*"   # PLACEHOLDER: label of the first screen from the contract
+    timeout: 20000
+# If the app opens on a list of lists, open the seeded one (remove when not needed):
+- runFlow:
+    when:
+      visible: "Lists screen title"   # PLACEHOLDER
+    commands:
+      - tapOn: "Seeded list, .*"       # PLACEHOLDER
+- extendedWaitUntil:
+    visible: "Add item"                # PLACEHOLDER: a control that only exists once the screen is ready
+    timeout: 10000
