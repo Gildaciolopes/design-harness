@@ -77,3 +77,11 @@ Read the sections for the stack you build before the first run. Versions named h
 - Write the flows once with platform-neutral labels (back = "Voltar"/"Navigate up"/"Listas" regex) or keep a small per-platform patch wrapper (`shared/maestro/android/run.sh`). `${VAR}` is not expanded in `takeScreenshot` paths.
 - RN keeps off-screen children in the a11y tree, so `scrollUntilVisible` may "see" rows hidden under a pinned bottom bar: scroll explicitly. Hide unrevealed actions on both platforms: `accessibilityElementsHidden` (iOS) **and** `importantForAccessibility="no-hide-descendants"` (Android).
 - Don't run parallel Gradle/Xcode builds from several agents on one machine (load ~100, emulator ANR). First Flutter/Expo Android debug builds take 15–35 min (NDK/SDK downloads).
+
+## Icon library across stacks (Corredor, Lucide, Dec 2026)
+- Registry check first: Lucide had current packages for RN (`lucide-react-native`) and Flutter (`lucide_icons_flutter`), a community SwiftUI port (`lucide-swift`, weekly releases), and only a stale Compose package (`com.composables:icons-lucide-android`, a year behind: carrot, croissant, snowflake drawn differently). Fix: convert the library's `lucide-static` `icon-nodes.json` of the same version into vector drawables. Phosphor lost on Flutter (stale) and Compose (no package).
+- Expo: `react-native-svg` is native, needs a dev-client rebuild; undefined `facebook::react::Sealable` symbols at link → delete `ios/Pods` and `ios/build`, `pod install`.
+- Flutter: `lucide_icons_flutter` ships one font per stroke weight; the default import is weight 400.
+- SwiftUI: the Lucide shape has a fixed size; drive it from `@ScaledMetric` and always pass `color:` (it may not inherit `foregroundStyle`).
+- Compose: `ImageVector.vectorResource` needs a `@Composable` context; vector drawables with `strokeColor="#FF000000"` take their color from `Icon(tint = ...)`.
+- Don't `simctl uninstall` a dev client to reset data; reinstalling needs a rebuild.
