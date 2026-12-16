@@ -26,7 +26,8 @@ Example: `node test-sheet.mjs logo.svg --brand '#d6336c'` -> `_render/logo.sheet
 Row (f) avatar: mark (white mono, 58% of the diameter, nudged 3% left) in a `--brand` circle and a `--dark` circle at 96/40/24 px. Wide marks (viewBox aspect > 1.6) switch to wordmark mode: rows sized by height (12, 16, 24, 32, 48, 64 px), no avatar row.
 
 ## palette.mjs
-`node palette.mjs --base #hex [--mode golden|analogous|complementary|split|triad|tetrad|mono] [--out dir] [--name brand] [--scheme brand-led|ink-accent] [--roles "60=surface,30=dark,10=primary"] [--ink #hex]`
+`node palette.mjs --base #hex [--mode golden|analogous|complementary|split|triad|tetrad|mono] [--out dir] [--name brand] [--scheme brand-led|ink-accent] [--roles "60=surface,30=dark,10=primary"] [--ink #hex] [--no-dark]`
+Also generates a dark scheme (`dark-canvas`, `-surface`, `-surface-raised`, `-ink`, `-body`, `-muted`, `-hairline`, `-primary` + `-on-primary`, `-primary-text`, `-primary-soft`, `-positive`, `-attention`): own palette in OKLCH tinted toward the base hue, floors enforced (on-primary >= 4.5, primary-text aims >= 7 on canvas, positive/attention >= 4.5 on surface; light fills like yellow get near-black on-primary), ratios in the `dark` key of the json and in tokens.css comments. `--no-dark` skips it.
 Example: `node palette.mjs --base '#2f6fed' --mode triad --name acme --out brand` -> `acme.palette.json`, `.tokens.css`, `.swatches.svg/.png`
 `--scheme ink-accent` = 60 surface / 30 dark / 10 primary (ink + one signal color); default `brand-led` = 60 surface / 30 primary / 10 accent. `--roles` overrides the allocation (shares sum to 100; roles: surface, primary, accent, light, dark, neutral). `--ink` sets the dark role. `--mode mono` accent is the same hue at OKLCH L +-0.25 (side with better contrast on surface). Roles under 3:1 on surface get a `WARN never use ... as text on light` line (also `warnings` in the JSON).
 
